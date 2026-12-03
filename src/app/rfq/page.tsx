@@ -5,64 +5,150 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
-import { productCategories, type SceneVariant } from "@/data/nakshatraData";
+import { productsList, servicesList, type SceneVariant } from "@/data/nakshatraData";
+import {
+  validateEmail,
+  validateOptionalText,
+  validatePhone,
+  validateQuantity,
+  validateRequiredText,
+  type FieldErrors,
+} from "@/lib/formValidation";
+
+type RfqField =
+  | "selectedItem"
+  | "rating"
+  | "voltageClass"
+  | "windingMaterial"
+  | "quantity"
+  | "company"
+  | "contactName"
+  | "email"
+  | "phone"
+  | "notes";
+
+interface RfqFormState {
+  selectedItem: string;
+  rating: string;
+  voltageClass: string;
+  windingMaterial: string;
+  quantity: string;
+  company: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  notes: string;
+}
+
+function validateRfqForm(data: RfqFormState): FieldErrors<RfqField> {
+  const errors: FieldErrors<RfqField> = {};
+
+  const itemErr = validateRequiredText(data.selectedItem, "Product or Service", 2, 100);
+  if (itemErr) errors.selectedItem = itemErr;
+
+  const ratingErr = validateRequiredText(data.rating, "Capacity / Current Rating", 2, 80);
+  if (ratingErr) errors.rating = ratingErr;
+
+  const voltageErr = validateRequiredText(data.voltageClass, "Voltage Class / Operational Voltage", 2, 80);
+  if (voltageErr) errors.voltageClass = voltageErr;
+
+  const windingErr = validateOptionalText(data.windingMaterial, "Winding / Protection Preference", 100);
+  if (windingErr) errors.windingMaterial = windingErr;
+
+  const qtyErr = validateQuantity(data.quantity);
+  if (qtyErr) errors.quantity = qtyErr;
+
+  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
+  if (companyErr) errors.company = companyErr;
+
+  const contactErr = validateRequiredText(data.contactName, "Contact Name", 2, 100);
+  if (contactErr) errors.contactName = contactErr;
+
+  const emailErr = validateEmail(data.email);
+  if (emailErr) errors.email = emailErr;
+
+  const phoneErr = validatePhone(data.phone, true);
+  if (phoneErr) errors.phone = phoneErr;
+
+  const notesErr = validateOptionalText(data.notes, "Additional Technical Requirements", 1500);
+  if (notesErr) errors.notes = notesErr;
+
+  return errors;
+}
 
 function RfqBuilderContent() {
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") || "transformers";
-  const initialProduct = searchParams.get("product") || "";
+  const initialProductParam = searchParams.get("product") || "";
 
-  const matchedCat =
-    productCategories.find((c) => c.slug === initialCategory) || productCategories[0];
+  const matchedProduct =
+    productsList.find(
+      (p) => p.name.toLowerCase() === initialProductParam.toLowerCase() || p.slug === initialProductParam
+    ) || productsList[0];
 
-  const [categorySlug, setCategorySlug] = useState(matchedCat.slug);
-  const [productName, setProductName] = useState(
-    initialProduct || matchedCat.subProducts[0]?.name || ""
-  );
-  const [rating, setRating] = useState("1000 kVA / 1 MVA");
-  const [voltage, setVoltage] = useState("11 kV / 433 V");
-  const [standard, setStandard] = useState("IS 1180 / IEC 60076");
-  const [quantity, setQuantity] = useState("1");
-  const [company, setCompany] = useState("");
-  const [contactName, setContactName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [notes, setNotes] = useState("");
+  const [formData, setFormData] = useState<RfqFormState>({
+    selectedItem: initialProductParam || matchedProduct.name,
+    rating: "1000 KVA",
+    voltageClass: "11 KV Class",
+    windingMaterial: "Copper",
+    quantity: "1",
+    company: "",
+    contactName: "",
+    email: "",
+    phone: "",
+    notes: "",
+  });
+
+  const [touched, setTouched] = useState<Partial<Record<RfqField, boolean>>>({});
+  const [errors, setErrors] = useState<FieldErrors<RfqField>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useEffect(() => {
-    const catParam = searchParams.get("category");
-    const prodParam = searchParams.get("product");
-    if (catParam) {
-      const found = productCategories.find((c) => c.slug === catParam);
-      if (found) {
-        setCategorySlug(found.slug);
-        if (!prodParam) {
-          setProductName(found.subProducts[0]?.name || "");
-        }
-      }
+    if (initialProductParam) {
+      setFormData((prev) => ({ ...prev, selectedItem: initialProductParam }));
     }
-    if (prodParam) {
-      setProductName(prodParam);
-    }
-  }, [searchParams]);
+  }, [initialProductParam]);
 
-  const currentCat =
-    productCategories.find((c) => c.slug === categorySlug) || productCategories[0];
+  const activeProduct =
+    productsList.find((p) => p.name.toLowerCase() === formData.selectedItem.toLowerCase()) ||
+    productsList[0];
 
-  const handleCategoryChange = (slug: string) => {
-    setCategorySlug(slug);
-    const found = productCategories.find((c) => c.slug === slug);
-    if (found) {
-      setProductName(found.subProducts[0]?.name || "");
+  const updateField = (field: RfqField, value: string) => {
+    const next = { ...formData, [field]: value };
+    setFormData(next);
+    if (touched[field] || submitAttempted) {
+      setErrors(validateRfqForm(next));
     }
+  };
+
+  const handleBlur = (field: RfqField) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setErrors(validateRfqForm(formData));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const refId = `NK-RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    setSubmitAttempted(true);
+    const nextErrors = validateRfqForm(formData);
+    setErrors(nextErrors);
+
+    const firstErrorKey = Object.keys(nextErrors)[0] as RfqField | undefined;
+    if (firstErrorKey) {
+      const el = document.getElementById(`rfq-${firstErrorKey}`);
+      el?.focus();
+      return;
+    }
+
+    const refId = `NK-RFQ-${Math.floor(1000 + Math.random() * 9000)}`;
     setSubmittedRef(refId);
   };
+
+  const inputClass = (field: RfqField) =>
+    `px-3.5 py-2.5 rounded-sm border bg-surface text-body-sm text-dark-text focus:outline-none ${
+      errors[field]
+        ? "border-error focus:border-error"
+        : "border-outline focus:border-primary"
+    }`;
 
   return (
     <section className="bg-surface section-pad">
@@ -78,102 +164,93 @@ function RfqBuilderContent() {
                   Request for Quotation Received
                 </h2>
                 <p className="font-body text-body-md text-secondary-text">
-                  Our proposal engineering team has received your specification for{" "}
+                  Thank you, <strong className="text-dark-text">{formData.contactName.trim()}</strong>. Your specification for{" "}
                   <strong className="text-dark-text">
-                    {quantity}x {productName}
+                    {formData.quantity.trim()}x {formData.selectedItem}
                   </strong>{" "}
-                  ({rating}, {voltage}). Expect a preliminary GTP and commercial quote sent to{" "}
-                  <strong className="text-dark-text">{email}</strong>.
+                  ({formData.rating.trim()}, {formData.voltageClass.trim()}
+                  {formData.windingMaterial.trim() ? `, ${formData.windingMaterial.trim()}` : ""}) has been logged.
                 </p>
-
-                <div className="p-4 rounded-sm bg-surface-container border border-outline-variant grid-2-sub text-body-sm">
-                  <div>
-                    <span className="text-secondary-text">Division:</span>{" "}
-                    <strong className="text-primary">{currentCat.name}</strong>
-                  </div>
-                  <div>
-                    <span className="text-secondary-text">Standard:</span>{" "}
-                    <strong className="text-primary">{standard}</strong>
-                  </div>
-                  <div>
-                    <span className="text-secondary-text">Company:</span>{" "}
-                    <strong className="text-primary">{company}</strong>
-                  </div>
-                  <div>
-                    <span className="text-secondary-text">Contact:</span>{" "}
-                    <strong className="text-primary">{contactName}</strong>
-                  </div>
-                </div>
-
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setSubmittedRef(null)}
-                    className="px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container"
+                    onClick={() => {
+                      setSubmittedRef(null);
+                      setSubmitAttempted(false);
+                      setTouched({});
+                      setErrors({});
+                    }}
+                    className="px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
                   >
-                    Submit Another Equipment Line
+                    Submit Another RFQ
                   </button>
                   <Link
                     href="/products"
                     className="px-5 py-2.5 rounded-sm border border-outline bg-surface text-primary font-label text-label-lg hover:bg-surface-container"
                   >
-                    Return to Products
+                    Back to Products
                   </Link>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="border-b border-outline-variant pb-4">
                   <h2 className="font-headline text-headline-sm text-primary">
-                    1. Equipment Specification
+                    1. Equipment / Service Selection
                   </h2>
                   <p className="font-body text-body-sm text-secondary-text mt-1">
-                    Select equipment category and electrical ratings so our engineers prepare accurate GTP &amp; pricing.
+                    Select one of Nakshatra&apos;s 4 products or 3 lifecycle services and enter your requirements.
                   </p>
                 </div>
 
-                <div className="grid-2-sub">
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-category" className="font-label text-label-md text-primary">
-                      Product Division *
-                    </label>
-                    <select
-                      id="rfq-category"
-                      value={categorySlug}
-                      onChange={(e) => handleCategoryChange(e.target.value)}
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
-                    >
-                      {productCategories.map((c) => (
-                        <option key={c.slug} value={c.slug}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                {submitAttempted && Object.keys(errors).length > 0 && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-sm border border-error bg-error/5 text-error font-body text-body-sm flex items-center gap-2"
+                  >
+                    <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                      error
+                    </span>
+                    <span>Please fix the highlighted fields below before submitting your RFQ.</span>
                   </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-product" className="font-label text-label-md text-primary">
-                      Equipment Type *
-                    </label>
-                    <select
-                      id="rfq-product"
-                      value={productName}
-                      onChange={(e) => setProductName(e.target.value)}
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
-                    >
-                      {currentCat.subProducts.map((sub) => (
-                        <option key={sub.id} value={sub.name}>
-                          {sub.name}
-                        </option>
-                      ))}
-                      {!currentCat.subProducts.some((s) => s.name === productName) && productName && (
-                        <option value={productName}>{productName}</option>
-                      )}
-                    </select>
-                  </div>
-                </div>
+                )}
 
                 <div className="grid-2-sub">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="rfq-selectedItem" className="font-label text-label-md text-primary">
+                      Product or Service *
+                    </label>
+                    <select
+                      id="rfq-selectedItem"
+                      aria-invalid={Boolean(errors.selectedItem)}
+                      aria-describedby={errors.selectedItem ? "rfq-selectedItem-error" : undefined}
+                      value={formData.selectedItem}
+                      onChange={(e) => updateField("selectedItem", e.target.value)}
+                      onBlur={() => handleBlur("selectedItem")}
+                      className={inputClass("selectedItem")}
+                    >
+                      <optgroup label="Products">
+                        {productsList.map((p) => (
+                          <option key={p.slug} value={p.name}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Services">
+                        {servicesList.map((s) => (
+                          <option key={s.slug} value={`${s.title} Service`}>
+                            {s.title} Service
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
+                    {errors.selectedItem && (
+                      <span id="rfq-selectedItem-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.selectedItem}
+                      </span>
+                    )}
+                  </div>
+
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="rfq-rating" className="font-label text-label-md text-primary">
                       Capacity / Current Rating *
@@ -182,141 +259,215 @@ function RfqBuilderContent() {
                       id="rfq-rating"
                       type="text"
                       required
-                      value={rating}
-                      onChange={(e) => setRating(e.target.value)}
-                      placeholder="e.g., 2500 kVA, 3200 A, 20 MVA"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      aria-invalid={Boolean(errors.rating)}
+                      aria-describedby={errors.rating ? "rfq-rating-error" : undefined}
+                      value={formData.rating}
+                      onChange={(e) => updateField("rating", e.target.value)}
+                      onBlur={() => handleBlur("rating")}
+                      placeholder="e.g., 100 KVA–2500 KVA, 630A"
+                      className={inputClass("rating")}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-voltage" className="font-label text-label-md text-primary">
-                      Primary / Secondary Voltage *
-                    </label>
-                    <input
-                      id="rfq-voltage"
-                      type="text"
-                      required
-                      value={voltage}
-                      onChange={(e) => setVoltage(e.target.value)}
-                      placeholder="e.g., 33 kV / 433 V"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
-                    />
+                    {errors.rating && (
+                      <span id="rfq-rating-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.rating}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid-2-sub">
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-standard" className="font-label text-label-md text-primary">
-                      Applicable Standard
+                    <label htmlFor="rfq-voltageClass" className="font-label text-label-md text-primary">
+                      Voltage Class / Operational Voltage *
                     </label>
                     <input
-                      id="rfq-standard"
+                      id="rfq-voltageClass"
                       type="text"
-                      value={standard}
-                      onChange={(e) => setStandard(e.target.value)}
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      required
+                      aria-invalid={Boolean(errors.voltageClass)}
+                      aria-describedby={errors.voltageClass ? "rfq-voltageClass-error" : undefined}
+                      value={formData.voltageClass}
+                      onChange={(e) => updateField("voltageClass", e.target.value)}
+                      onBlur={() => handleBlur("voltageClass")}
+                      placeholder="e.g., 11KV, 33KV, or 415V AC"
+                      className={inputClass("voltageClass")}
                     />
+                    {errors.voltageClass && (
+                      <span id="rfq-voltageClass-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.voltageClass}
+                      </span>
+                    )}
                   </div>
+
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-qty" className="font-label text-label-md text-primary">
-                      Quantity (Units) *
+                    <label htmlFor="rfq-windingMaterial" className="font-label text-label-md text-primary">
+                      Winding / Protection Preference
                     </label>
                     <input
-                      id="rfq-qty"
+                      id="rfq-windingMaterial"
+                      type="text"
+                      aria-invalid={Boolean(errors.windingMaterial)}
+                      aria-describedby={errors.windingMaterial ? "rfq-windingMaterial-error" : undefined}
+                      value={formData.windingMaterial}
+                      onChange={(e) => updateField("windingMaterial", e.target.value)}
+                      onBlur={() => handleBlur("windingMaterial")}
+                      placeholder="Copper / Aluminium / IP54"
+                      className={inputClass("windingMaterial")}
+                    />
+                    {errors.windingMaterial && (
+                      <span id="rfq-windingMaterial-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.windingMaterial}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid-2-sub">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="rfq-quantity" className="font-label text-label-md text-primary">
+                      Quantity *
+                    </label>
+                    <input
+                      id="rfq-quantity"
                       type="number"
                       min={1}
+                      max={10000}
                       required
-                      value={quantity}
-                      onChange={(e) => setQuantity(e.target.value)}
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      aria-invalid={Boolean(errors.quantity)}
+                      aria-describedby={errors.quantity ? "rfq-quantity-error" : undefined}
+                      value={formData.quantity}
+                      onChange={(e) => updateField("quantity", e.target.value)}
+                      onBlur={() => handleBlur("quantity")}
+                      className={inputClass("quantity")}
                     />
+                    {errors.quantity && (
+                      <span id="rfq-quantity-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.quantity}
+                      </span>
+                    )}
                   </div>
-                </div>
 
-                <div className="border-t border-outline-variant pt-5">
-                  <h2 className="font-headline text-headline-sm text-primary">2. Project &amp; Contact Information</h2>
-                </div>
-
-                <div className="grid-2-sub">
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-contact" className="font-label text-label-md text-primary">
-                      Contact Name *
-                    </label>
-                    <input
-                      id="rfq-contact"
-                      type="text"
-                      required
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      placeholder="Engineer / Procurement Lead"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
-                    />
-                  </div>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="rfq-company" className="font-label text-label-md text-primary">
-                      Company / Utility / EPC *
+                      Company / Organization *
                     </label>
                     <input
                       id="rfq-company"
                       type="text"
                       required
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
+                      aria-invalid={Boolean(errors.company)}
+                      aria-describedby={errors.company ? "rfq-company-error" : undefined}
+                      value={formData.company}
+                      onChange={(e) => updateField("company", e.target.value)}
+                      onBlur={() => handleBlur("company")}
                       placeholder="Organization name"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      className={inputClass("company")}
                     />
+                    {errors.company && (
+                      <span id="rfq-company-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.company}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid-2-sub">
                   <div className="flex flex-col gap-1.5">
+                    <label htmlFor="rfq-contactName" className="font-label text-label-md text-primary">
+                      Contact Name *
+                    </label>
+                    <input
+                      id="rfq-contactName"
+                      type="text"
+                      required
+                      aria-invalid={Boolean(errors.contactName)}
+                      aria-describedby={errors.contactName ? "rfq-contactName-error" : undefined}
+                      value={formData.contactName}
+                      onChange={(e) => updateField("contactName", e.target.value)}
+                      onBlur={() => handleBlur("contactName")}
+                      placeholder="Full name"
+                      className={inputClass("contactName")}
+                    />
+                    {errors.contactName && (
+                      <span id="rfq-contactName-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.contactName}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
                     <label htmlFor="rfq-email" className="font-label text-label-md text-primary">
-                      Work Email *
+                      Email *
                     </label>
                     <input
                       id="rfq-email"
                       type="email"
                       required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="procurement@company.com"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? "rfq-email-error" : undefined}
+                      value={formData.email}
+                      onChange={(e) => updateField("email", e.target.value)}
+                      onBlur={() => handleBlur("email")}
+                      placeholder="name@company.com"
+                      className={inputClass("email")}
                     />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="rfq-phone" className="font-label text-label-md text-primary">
-                      Phone Number *
-                    </label>
-                    <input
-                      id="rfq-phone"
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 00000 00000"
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
-                    />
+                    {errors.email && (
+                      <span id="rfq-email-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.email}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
+                  <label htmlFor="rfq-phone" className="font-label text-label-md text-primary">
+                    Phone Number *
+                  </label>
+                  <input
+                    id="rfq-phone"
+                    type="tel"
+                    required
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "rfq-phone-error" : undefined}
+                    value={formData.phone}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    onBlur={() => handleBlur("phone")}
+                    placeholder="Phone number (e.g., +91 98765 43210)"
+                    className={inputClass("phone")}
+                  />
+                  {errors.phone && (
+                    <span id="rfq-phone-error" role="alert" className="font-body text-label-md text-error">
+                      {errors.phone}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
                   <label htmlFor="rfq-notes" className="font-label text-label-md text-primary">
-                    Additional BOQ / Tap Changer / IP Rating / Delivery Schedule Notes
+                    Additional Technical Requirements
                   </label>
                   <textarea
                     id="rfq-notes"
                     rows={4}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Specify vector group (e.g., Dyn11), OLTC/OCTC, cable box or busduct throat termination, or target delivery window..."
-                    className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                    aria-invalid={Boolean(errors.notes)}
+                    aria-describedby={errors.notes ? "rfq-notes-error" : undefined}
+                    value={formData.notes}
+                    onChange={(e) => updateField("notes", e.target.value)}
+                    onBlur={() => handleBlur("notes")}
+                    placeholder="Specify Mineral/Ester oil, Vector group (Dyn1/Dyn5/Dyn11), Tap Changer (OCTC/OLTC), Indoor/Outdoor type, or IP protection..."
+                    className={inputClass("notes")}
                   />
+                  {errors.notes && (
+                    <span id="rfq-notes-error" role="alert" className="font-body text-label-md text-error">
+                      {errors.notes}
+                    </span>
+                  )}
                 </div>
 
                 <div>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
                   >
                     <span>Submit Your RFQ</span>
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -328,47 +479,20 @@ function RfqBuilderContent() {
             )}
           </div>
 
-          {/* Live 3D Preview Sidebar */}
           <aside className="rfq-aside-col flex flex-col gap-6">
             <div className="rounded overflow-hidden border border-outline-variant bg-surface-container">
               <div className="aspect-[4/3] w-full">
                 <Electrical3DCanvas
-                  variant={currentCat.scene as SceneVariant}
-                  mode="dedicated"
-                  label={`${currentCat.name} live 3D preview`}
+                  variant={activeProduct.scene as SceneVariant}
+                  label={`${activeProduct.name} 3D model`}
                 />
               </div>
               <div className="p-4 bg-surface border-t border-outline-variant flex flex-col gap-1">
                 <span className="font-label text-label-sm text-electrical-orange uppercase">
-                  Selected Division
+                  3D Product Preview
                 </span>
-                <span className="font-headline text-title-md text-primary">{currentCat.name}</span>
-                <span className="font-body text-body-sm text-secondary-text">{productName}</span>
+                <span className="font-headline text-title-md text-primary">{formData.selectedItem}</span>
               </div>
-            </div>
-
-            <div className="bg-surface-container border border-outline-variant rounded p-6 flex flex-col gap-3">
-              <h3 className="font-headline text-title-md text-primary">Included With Every Quote</h3>
-              <ul className="flex flex-col gap-2 font-body text-body-sm text-dark-text">
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
-                    check_circle
-                  </span>
-                  <span>Guaranteed Technical Particulars (GTP)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
-                    check_circle
-                  </span>
-                  <span>Preliminary General Arrangement (GA) Dimensions</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
-                    check_circle
-                  </span>
-                  <span>Quality Assurance Plan &amp; Delivery Schedule</span>
-                </li>
-              </ul>
             </div>
           </aside>
         </div>
@@ -382,8 +506,8 @@ export default function RfqPage() {
     <>
       <PageHeaderBanner
         badge="Request for Quotation"
-        title="Submit Your Technical RFQ"
-        description="Share your electrical ratings, standards, and delivery timeline for a fast, engineering-verified commercial proposal."
+        title="Request a Quote"
+        description="Submit your technical requirements for Oil Cooled Transformers, Dry Type Transformers, Power Distribution Panels, Load Break Switches, or Field Services."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Request a Quote" }]}
       />
       <Suspense
@@ -391,7 +515,7 @@ export default function RfqPage() {
           <section className="bg-surface section-pad">
             <div className="container">
               <div className="p-8 bg-surface-container border border-outline-variant rounded font-body text-body-md text-primary">
-                Loading technical RFQ configurator...
+                Loading RFQ form...
               </div>
             </div>
           </section>

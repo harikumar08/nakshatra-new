@@ -16,7 +16,7 @@ export default function NotFound() {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
             >
               <span>Return Home</span>
             </Link>

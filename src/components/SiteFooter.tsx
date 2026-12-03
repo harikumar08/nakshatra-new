@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { productCategories, industriesList } from "@/data/nakshatraData";
+import { companyInfo, productsList, servicesList } from "@/data/nakshatraData";
 
 export default function SiteFooter() {
   return (
@@ -13,47 +13,40 @@ export default function SiteFooter() {
               <Link href="/" className="flex items-center self-start">
                 <img
                   src="/images/nakshatra-logo.jpg"
-                  alt="NAKSHATRA — Powering Reliability"
+                  alt={companyInfo.legalName}
                   className="h-16 w-auto rounded-sm object-contain border border-on-primary/20 bg-[#051226]"
                 />
               </Link>
               <p className="font-body text-body-sm text-primary-container max-w-sm">
-                Heavy electrical equipment and power transmission &amp; distribution manufacturer serving utilities, EPC contractors, industrial plants, and renewable energy developers.
+                {companyInfo.legalName} — manufacturing Oil Cooled Transformers, Dry Type Transformers, Power Distribution Panels &amp; Load Break Switches since {companyInfo.experienceSince}.
               </p>
             </div>
 
-            {/* Product Categories */}
-            <div className="footer-col-links flex flex-col gap-3">
+            {/* Product Categories (Only 4 Real Products) */}
+            <div className="footer-col-products flex flex-col gap-3">
               <h3 className="font-headline text-title-md text-on-primary">Products</h3>
               <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-                {productCategories.map((cat) => (
-                  <li key={cat.slug}>
-                    <Link href={`/products/${cat.slug}`} className="hover:text-on-primary transition-colors">
-                      {cat.name}
+                {productsList.map((prod) => (
+                  <li key={prod.slug}>
+                    <Link href={`/products/${prod.slug}`} className="hover:text-on-primary transition-colors">
+                      {prod.name}
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Industries */}
+            {/* Services & Quick Links */}
             <div className="footer-col-links flex flex-col gap-3">
-              <h3 className="font-headline text-title-md text-on-primary">Industries</h3>
+              <h3 className="font-headline text-title-md text-on-primary">Services &amp; Company</h3>
               <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
-                {industriesList.map((ind) => (
-                  <li key={ind.slug}>
-                    <Link href={`/industries/${ind.slug}`} className="hover:text-on-primary transition-colors">
-                      {ind.name}
+                {servicesList.map((srv) => (
+                  <li key={srv.slug}>
+                    <Link href={`/services#${srv.slug}`} className="hover:text-on-primary transition-colors">
+                      {srv.title} Services
                     </Link>
                   </li>
                 ))}
-              </ul>
-            </div>
-
-            {/* Quick Links */}
-            <div className="footer-col-links flex flex-col gap-3">
-              <h3 className="font-headline text-title-md text-on-primary">Quick Links</h3>
-              <ul className="flex flex-col gap-2 font-body text-body-sm text-primary-container">
                 <li>
                   <Link href="/about" className="hover:text-on-primary transition-colors">
                     About Us
@@ -61,22 +54,7 @@ export default function SiteFooter() {
                 </li>
                 <li>
                   <Link href="/manufacturing" className="hover:text-on-primary transition-colors">
-                    Quality &amp; Manufacturing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/solutions" className="hover:text-on-primary transition-colors">
-                    Solutions
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/projects" className="hover:text-on-primary transition-colors">
-                    Projects
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/resources" className="hover:text-on-primary transition-colors">
-                    Technical Resources
+                    Quality &amp; Testing
                   </Link>
                 </li>
                 <li>
@@ -87,37 +65,34 @@ export default function SiteFooter() {
               </ul>
             </div>
 
-            {/* Contact Info */}
+            {/* Works Address */}
             <div className="footer-col-contact flex flex-col gap-3">
-              <h3 className="font-headline text-title-md text-on-primary">Contact</h3>
-              <ul className="flex flex-col gap-2.5 font-body text-body-sm text-primary-container">
+              <h3 className="font-headline text-title-md text-on-primary">Works</h3>
+              <ul className="flex flex-col gap-3 font-body text-body-sm text-primary-container">
                 <li className="flex items-start gap-2">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
                     location_on
                   </span>
-                  <span>Plot 42, Electrical Industrial Estate, Phase II, Manufacturing Hub</span>
+                  <span>{companyInfo.worksAddress}</span>
                 </li>
-                <li className="flex items-center gap-2 min-w-0">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
-                    mail
-                  </span>
-                  <Link href="/contact" className="hover:text-on-primary transition-colors break-words min-w-0">
-                    sales@nakshatrapower.com
+                <li>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1.5 font-label text-label-md text-electrical-orange hover:underline"
+                  >
+                    <span>Contact Us</span>
+                    <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
+                      arrow_forward
+                    </span>
                   </Link>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
-                    call
-                  </span>
-                  <span>+91 22 4890 7200</span>
                 </li>
               </ul>
             </div>
           </div>
 
           <div className="mt-12 pt-6 border-t border-on-primary/15 footer-bottom-row font-body text-body-sm text-primary-container">
-            <span>© 2026 NAKSHATRA. All rights reserved.</span>
-            <span>Power Transmission &amp; Distribution Equipment</span>
+            <span>© 2026 {companyInfo.legalName} All rights reserved.</span>
+            <span>Gagillapur, Hyderabad, Telangana</span>
           </div>
         </div>
       </div>

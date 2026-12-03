@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { productCategories } from "@/data/nakshatraData";
+import { productsList } from "@/data/nakshatraData";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -80,7 +80,7 @@ export default function SiteHeader() {
           >
             <img
               src="/images/nakshatra-logo.jpg"
-              alt="NAKSHATRA — Powering Reliability"
+              alt="Nakshatra Transformers and Switchgears Pvt. Ltd."
               className="h-14 w-auto rounded-sm object-contain border border-outline-variant bg-[#051226]"
             />
           </Link>
@@ -110,7 +110,7 @@ export default function SiteHeader() {
                   clearCloseTimer();
                   setMegaOpen((prev) => !prev);
                 }}
-                className={`inline-flex items-center gap-1 font-label text-label-lg py-2 whitespace-nowrap transition-colors duration-state-change ${
+                className={`inline-flex items-center gap-0.5 font-label text-label-lg py-1 -mr-1.5 whitespace-nowrap transition-colors duration-state-change ${
                   isActive("/products") || megaOpen
                     ? "text-primary border-b-2 border-electrical-orange"
                     : "text-dark-text hover:text-primary"
@@ -136,7 +136,7 @@ export default function SiteHeader() {
                 <div className="bg-surface border border-outline-variant rounded shadow-lg overflow-hidden">
                   <div className="px-6 py-3 bg-surface-container border-b border-outline-variant flex items-center justify-between">
                     <span className="font-label text-label-md text-secondary-text uppercase tracking-wider">
-                      Equipment Divisions
+                      Our 4 Core Product Lines
                     </span>
                     <Link
                       href="/products"
@@ -151,46 +151,37 @@ export default function SiteHeader() {
                   </div>
 
                   <div className="p-6 mega-menu-grid">
-                    {productCategories.map((cat) => (
-                      <div key={cat.slug} className="flex flex-col gap-2.5 min-w-0">
-                        <Link
-                          href={`/products/${cat.slug}`}
-                          onClick={() => setMegaOpen(false)}
-                          className="font-headline text-title-md text-primary hover:text-electrical-orange transition-colors leading-snug"
-                        >
-                          {cat.name}
-                        </Link>
-                        <ul className="flex flex-col gap-2 font-body text-body-sm text-secondary-text">
-                          {cat.subProducts.map((sub) => (
-                            <li key={sub.id}>
-                              <Link
-                                href={`/products/${cat.slug}#${sub.id}`}
-                                onClick={() => setMegaOpen(false)}
-                                className="block hover:text-primary transition-colors leading-snug"
-                              >
-                                {sub.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    {productsList.map((prod) => (
+                      <Link
+                        key={prod.slug}
+                        href={`/products/${prod.slug}`}
+                        onClick={() => setMegaOpen(false)}
+                        className="group flex flex-col gap-2 p-3 rounded-sm border border-outline-variant hover:border-primary hover:bg-surface-container transition-colors min-w-0"
+                      >
+                        <span className="font-headline text-title-md text-primary group-hover:text-electrical-orange transition-colors leading-snug">
+                          {prod.name}
+                        </span>
+                        <span className="font-label text-label-sm text-secondary-text leading-snug">
+                          {prod.tagline}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-label text-label-md text-primary pt-1">
+                          <span>Specifications</span>
+                          <span className="material-symbols-outlined text-body-sm text-electrical-orange" aria-hidden="true">
+                            arrow_forward
+                          </span>
+                        </span>
+                      </Link>
                     ))}
                   </div>
                 </div>
               </div>
             </div>
 
-            <Link href="/industries" className={navLinkClass("/industries")}>
-              Industries
-            </Link>
-            <Link href="/solutions" className={navLinkClass("/solutions")}>
-              Solutions
+            <Link href="/services" className={navLinkClass("/services")}>
+              Services
             </Link>
             <Link href="/manufacturing" className={navLinkClass("/manufacturing")}>
-              Quality &amp; Manufacturing
-            </Link>
-            <Link href="/resources" className={navLinkClass("/resources")}>
-              Resources
+              Quality &amp; Testing
             </Link>
             <Link href="/contact" className={navLinkClass("/contact")}>
               Contact
@@ -201,7 +192,7 @@ export default function SiteHeader() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/rfq"
-              className="header-cta-desktop items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change"
+              className="header-cta-desktop items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-[#E06910] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-state-change ease-state-change"
             >
               Request a Quote
             </Link>
@@ -256,34 +247,25 @@ export default function SiteHeader() {
                 Products
               </Link>
               <div className="pl-6 flex flex-col gap-1.5 pb-2 text-body-sm text-secondary-text">
-                {productCategories.map((cat) => (
+                {productsList.map((prod) => (
                   <Link
-                    key={cat.slug}
-                    href={`/products/${cat.slug}`}
+                    key={prod.slug}
+                    href={`/products/${prod.slug}`}
                     onClick={() => setMobileOpen(false)}
                     className="hover:text-primary py-0.5"
                   >
-                    {cat.name}
+                    {prod.name}
                   </Link>
                 ))}
               </div>
               <Link
-                href="/industries"
+                href="/services"
                 onClick={() => setMobileOpen(false)}
                 className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/industries") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                  isActive("/services") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
                 }`}
               >
-                Industries
-              </Link>
-              <Link
-                href="/solutions"
-                onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/solutions") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
-                }`}
-              >
-                Solutions
+                Services
               </Link>
               <Link
                 href="/manufacturing"
@@ -292,25 +274,7 @@ export default function SiteHeader() {
                   isActive("/manufacturing") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
                 }`}
               >
-                Quality &amp; Manufacturing
-              </Link>
-              <Link
-                href="/projects"
-                onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/projects") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
-                }`}
-              >
-                Projects
-              </Link>
-              <Link
-                href="/resources"
-                onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/resources") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
-                }`}
-              >
-                Resources
+                Quality &amp; Testing
               </Link>
               <Link
                 href="/contact"

@@ -4,64 +4,47 @@ import Link from "next/link";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
 import FinalCtaBanner from "@/components/FinalCtaBanner";
+import { companyInfo } from "@/data/nakshatraData";
 
 export const metadata: Metadata = {
-  title: "Quality & Manufacturing",
+  title: "Quality & Testing",
   description:
-    "Explore NAKSHATRA manufacturing bays, engineering drawings, quality inspection stages, and routine electrical testing equipment.",
+    "Advanced design and testing facility with BIS certification (IS:1180) up to 2500 KVA 11 KV class, IS 2026, IS 11171, IEC 60076, and IS 9920 / IEC 60265 compliance.",
 };
 
-const inspectionStages = [
+const standardsMatrix = [
   {
-    stage: "01",
-    title: "Engineering Drawings & Design Review",
-    detail:
-      "3D CAD general arrangement drawings, thermal loss modeling, short-circuit force validation, and electrical schematics submitted for consultant approval.",
-    icon: "architecture",
+    product: "Oil Cooled Transformers",
+    standards: "IS 2026, IS 1180, IEC 60076",
+    certification: "BIS Certified & Tested Level 3 up to 2500 KVA, 11 KV Class (IS:1180)",
   },
   {
-    stage: "02",
-    title: "Core Stacking & Copper Coil Winding",
-    detail:
-      "Step-lap mitered CRGO silicon steel core assembly paired with precision CNC-tensioned electrolytic copper and aluminum windings.",
-    icon: "build",
+    product: "Dry Type Transformers",
+    standards: "IS 11171, IEC60076",
+    certification: "IP-23, IP-33, IP-43, IP-55 • 100 KVA to 1000 KVA (11KV & 33KV Class)",
   },
   {
-    stage: "03",
-    title: "Vacuum Drying, Tanking & Panel Wiring",
-    detail:
-      "Controlled moisture extraction under vacuum, hermetically sealed tanking or IP54 metal-clad switchgear integration with ferrule-coded wiring.",
-    icon: "precision_manufacturing",
+    product: "Power Distribution Panel",
+    standards: "As per IS Standards",
+    certification: "IP 52 / 54 / 55 Protection • 110V, 220V, 415V AC",
   },
   {
-    stage: "04",
-    title: "In-House Routine & Witness Testing",
-    detail:
-      "100% electrical verification: ratio, vector group, winding resistance, no-load/load losses, HV dielectric withstand, and oil BDV before dispatch.",
-    icon: "electric_meter",
+    product: "Load Break Switch",
+    standards: "IS 9920 / IEC 60265",
+    certification: "630A, 26.3KA • Insulation Level 12 / 28 / 85 KV",
   },
-];
-
-const testCapabilities = [
-  { test: "Winding Resistance & Turns Ratio", standard: "IS 2026 / IEC 60076-1", scope: "All Transformers" },
-  { test: "No-Load Loss, Load Loss & Impedance", standard: "IS 1180 / BEE Certified", scope: "100% Routine" },
-  { test: "Separate Source & Induced Overvoltage", standard: "IEC 60076-3", scope: "Up to 250 kV Test" },
-  { test: "Temperature Rise (Heat Run) Test", standard: "IEC 60076-2", scope: "Type / Witness" },
-  { test: "Primary Injection & High-Voltage Dielectric", standard: "IEC 62271 / IEC 61439", scope: "HT & LT Panels" },
-  { test: "Transformer Oil BDV & Moisture PPM", standard: "IS 335 / IEC 60156", scope: "Oil & Ester Units" },
 ];
 
 export default function ManufacturingPage() {
   return (
     <>
       <PageHeaderBanner
-        badge="Quality & Manufacturing"
-        title="Built Around Quality and Reliability"
-        description="Structured stage-wise quality control, precision coil winding, and comprehensive in-house routine testing prior to every dispatch."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Quality & Manufacturing" }]}
+        badge="Quality & Testing"
+        title="Advanced Design & Testing Facility"
+        description={companyInfo.aboutParagraphs[1]}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Quality & Testing" }]}
       />
 
-      {/* Interactive 3D Coil Winding & Testing Bay */}
       <section className="bg-surface section-pad">
         <div className="container">
           <div className="grid-2-feature">
@@ -69,66 +52,79 @@ export default function ManufacturingPage() {
               <div className="rounded overflow-hidden border border-outline-variant bg-surface-container">
                 <div className="aspect-[4/3] w-full">
                   <Electrical3DCanvas
-                    variant="coil-winding"
-                    mode="dedicated"
-                    label="Interactive 3D coil winding and testing bay"
+                    variant="testing-bay"
+                    label="Interactive 3D Nakshatra Testing Bay"
                   />
                 </div>
                 <div className="px-5 py-3.5 bg-surface border-t border-outline-variant flex items-center justify-between gap-4">
                   <span className="font-label text-label-md text-primary">
-                    3-Limb CRGO Core &amp; Helical Coil Winding Assembly
+                    3D Core-Coil &amp; Testing Bay
                   </span>
-                  <span className="font-label text-label-md text-electrical-orange">Interactive 3D</span>
+                  <span className="font-label text-label-md text-electrical-orange">Drag to Rotate</span>
                 </div>
               </div>
             </div>
 
             <div className="grid-2-feature-right flex flex-col gap-5">
-              <h2 className="section-headline text-primary">4-Stage Production &amp; Inspection Workflow</h2>
+              <h2 className="section-headline text-primary">Manufacturing &amp; Certification Highlights</h2>
               <p className="font-body text-body-md text-secondary-text text-pretty">
-                Every transformer, switchgear lineup, and compact substation follows a traceable quality assurance plan (QAP) with documented sign-offs at every assembly milestone.
+                {companyInfo.aboutParagraphs[2]}
               </p>
-              <div className="flex flex-col gap-3">
-                {inspectionStages.map((item) => (
-                  <div
-                    key={item.stage}
-                    className="flex items-start gap-4 p-4 rounded-sm bg-surface-container border border-outline-variant"
-                  >
-                    <span className="px-2.5 py-1 rounded-xs bg-primary text-on-primary font-label text-label-md shrink-0">
-                      {item.stage}
-                    </span>
-                    <div className="flex flex-col gap-1">
-                      <h3 className="font-title text-title-md text-primary flex items-center gap-2">
-                        <span className="material-symbols-outlined text-title-md text-electrical-orange" aria-hidden="true">
-                          {item.icon}
-                        </span>
-                        <span>{item.title}</span>
-                      </h3>
-                      <p className="font-body text-body-sm text-dark-text">{item.detail}</p>
-                    </div>
+              <ul className="flex flex-col gap-3">
+                <li className="flex items-start gap-3 p-4 rounded-sm bg-surface-container border border-outline-variant">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                    verified
+                  </span>
+                  <div>
+                    <div className="font-title text-title-md text-primary">BIS Certification (IS:1180)</div>
+                    <p className="font-body text-body-sm text-dark-text">
+                      Tested Level 3 distribution transformers up to 2500 KVA, 11 KV class as per IS:1180.
+                    </p>
                   </div>
-                ))}
-              </div>
+                </li>
+                <li className="flex items-start gap-3 p-4 rounded-sm bg-surface-container border border-outline-variant">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                    precision_manufacturing
+                  </span>
+                  <div>
+                    <div className="font-title text-title-md text-primary">High Permeability CRGO Core</div>
+                    <p className="font-body text-body-sm text-dark-text">
+                      Double wound distribution transformers with Copper or Aluminium windings and conventional or hermetically sealed tanks.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3 p-4 rounded-sm bg-surface-container border border-outline-variant">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                    electric_meter
+                  </span>
+                  <div>
+                    <div className="font-title text-title-md text-primary">Latest Testing Instruments</div>
+                    <p className="font-body text-body-sm text-dark-text">
+                      Dedicated in-house design and testing facility utilizing modern instruments to ensure precision and reliability.
+                    </p>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Routine & Type Testing Matrix */}
+      {/* Standards Matrix */}
       <section className="bg-surface-container section-pad border-y border-outline-variant">
         <div className="container">
           <div className="section-header-row">
             <div className="flex flex-col gap-2">
-              <h2 className="section-headline text-primary">In-House Testing Capabilities</h2>
+              <h2 className="section-headline text-primary">Applicable Standards by Product</h2>
               <p className="font-body text-body-md text-dark-text max-w-2xl">
-                Calibrated electrical test laboratory supporting client witness inspections and third-party NABL/ISO audits.
+                Every product line is engineered and verified against national IS and international IEC specifications.
               </p>
             </div>
             <Link
               href="/rfq"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all shrink-0"
             >
-              <span>Request Sample QAP</span>
+              <span>Request Technical Quote</span>
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                 arrow_forward
               </span>
@@ -140,21 +136,17 @@ export default function ManufacturingPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-primary text-on-primary font-label text-label-md">
-                    <th className="py-3.5 px-5">Test Parameter</th>
-                    <th className="py-3.5 px-5">Applicable Standard</th>
-                    <th className="py-3.5 px-5">Inspection Scope</th>
+                    <th className="py-3.5 px-5">Product</th>
+                    <th className="py-3.5 px-5">Applicable Standards</th>
+                    <th className="py-3.5 px-5">Key Rating &amp; Protection</th>
                   </tr>
                 </thead>
                 <tbody className="font-body text-body-sm text-dark-text">
-                  {testCapabilities.map((row) => (
-                    <tr key={row.test} className="border-t border-outline-variant hover:bg-surface-container">
-                      <td className="py-3.5 px-5 font-medium text-primary">{row.test}</td>
-                      <td className="py-3.5 px-5 text-secondary-text">{row.standard}</td>
-                      <td className="py-3.5 px-5">
-                        <span className="px-2.5 py-1 rounded-xs bg-surface-container border border-outline-variant font-label text-label-md text-primary">
-                          {row.scope}
-                        </span>
-                      </td>
+                  {standardsMatrix.map((row) => (
+                    <tr key={row.product} className="border-t border-outline-variant hover:bg-surface-container">
+                      <td className="py-3.5 px-5 font-semibold text-primary">{row.product}</td>
+                      <td className="py-3.5 px-5">{row.standards}</td>
+                      <td className="py-3.5 px-5 text-secondary-text">{row.certification}</td>
                     </tr>
                   ))}
                 </tbody>

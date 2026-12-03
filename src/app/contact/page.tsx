@@ -3,30 +3,94 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
-import Electrical3DCanvas from "@/components/Electrical3DCanvas";
+import { companyInfo } from "@/data/nakshatraData";
+import {
+  validateEmail,
+  validatePhone,
+  validateRequiredText,
+  type FieldErrors,
+} from "@/lib/formValidation";
+
+type ContactField = "fullName" | "company" | "email" | "phone" | "subject" | "message";
+
+const initialContactState = {
+  fullName: "",
+  company: "",
+  email: "",
+  phone: "",
+  subject: "Oil Cooled Transformers",
+  message: "",
+};
+
+function validateContactForm(data: typeof initialContactState): FieldErrors<ContactField> {
+  const errors: FieldErrors<ContactField> = {};
+  const fullNameErr = validateRequiredText(data.fullName, "Full Name", 2, 100);
+  if (fullNameErr) errors.fullName = fullNameErr;
+
+  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
+  if (companyErr) errors.company = companyErr;
+
+  const emailErr = validateEmail(data.email);
+  if (emailErr) errors.email = emailErr;
+
+  const phoneErr = validatePhone(data.phone, false);
+  if (phoneErr) errors.phone = phoneErr;
+
+  const msgErr = validateRequiredText(data.message, "Requirement Details", 10, 1500);
+  if (msgErr) errors.message = msgErr;
+
+  return errors;
+}
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    company: "",
-    email: "",
-    phone: "",
-    subject: "General Technical Inquiry",
-    message: "",
-  });
+  const [formData, setFormData] = useState(initialContactState);
+  const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
+  const [errors, setErrors] = useState<FieldErrors<ContactField>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  const updateField = (field: ContactField, value: string) => {
+    const next = { ...formData, [field]: value };
+    setFormData(next);
+    if (touched[field] || submitAttempted) {
+      setErrors(validateContactForm(next));
+    }
+  };
+
+  const handleBlur = (field: ContactField) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setErrors(validateContactForm(formData));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitAttempted(true);
+    const nextErrors = validateContactForm(formData);
+    setErrors(nextErrors);
+
+    const firstErrorKey = Object.keys(nextErrors)[0] as ContactField | undefined;
+    if (firstErrorKey) {
+      const el = document.getElementById(`contact-${firstErrorKey}`);
+      el?.focus();
+      return;
+    }
+
     setSubmitted(true);
   };
+
+  const inputClass = (field: ContactField) =>
+    `px-3.5 py-2.5 rounded-sm border bg-surface text-body-sm text-dark-text focus:outline-none ${
+      errors[field]
+        ? "border-error focus:border-error"
+        : "border-outline focus:border-primary"
+    }`;
 
   return (
     <>
       <PageHeaderBanner
         badge="Contact Us"
-        title="Connect With NAKSHATRA Engineering & Sales"
-        description="Reach our manufacturing facility, request consultant drawing support, or coordinate an equipment inspection visit."
+        title="Contact Nakshatra Transformers and Switchgears Pvt. Ltd."
+        description="Reach our Gagillapur, Hyderabad works for product inquiries, technical specifications, installation, repairing, or maintenance support."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 
@@ -46,21 +110,18 @@ export default function ContactPage() {
                     Inquiry Logged Successfully
                   </h2>
                   <p className="font-body text-body-md text-secondary-text">
-                    Thank you, <strong className="text-dark-text">{formData.fullName}</strong>. Our engineering sales desk has recorded your message under <strong className="text-dark-text">{formData.subject}</strong> and will respond to <strong className="text-dark-text">{formData.email}</strong> within one business day.
+                    Thank you, <strong className="text-dark-text">{formData.fullName.trim()}</strong>. Your inquiry regarding{" "}
+                    <strong className="text-dark-text">{formData.subject}</strong> has been recorded for our team.
                   </p>
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => {
                         setSubmitted(false);
-                        setFormData({
-                          fullName: "",
-                          company: "",
-                          email: "",
-                          phone: "",
-                          subject: "General Technical Inquiry",
-                          message: "",
-                        });
+                        setSubmitAttempted(false);
+                        setTouched({});
+                        setErrors({});
+                        setFormData(initialContactState);
                       }}
                       className="px-5 py-2.5 rounded-sm border border-outline bg-surface text-primary font-label text-label-lg hover:bg-surface-container"
                     >
@@ -68,123 +129,179 @@ export default function ContactPage() {
                     </button>
                     <Link
                       href="/rfq"
-                      className="px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container"
+                      className="px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
                     >
                       Go to Technical RFQ Builder
                     </Link>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
                   <div className="border-b border-outline-variant pb-4">
                     <h2 className="font-headline text-headline-sm text-primary">Send Us a Message</h2>
                     <p className="font-body text-body-sm text-secondary-text mt-1">
-                      Need tender specifications or have a technical question? For full BOQ pricing, use our{" "}
+                      Need custom transformer or panel specifications? Use this form or our{" "}
                       <Link href="/rfq" className="text-electrical-orange font-medium hover:underline">
-                        RFQ Builder
-                      </Link>
-                      .
+                        Request a Quote
+                      </Link>{" "}
+                      configurator.
                     </p>
                   </div>
 
+                  {submitAttempted && Object.keys(errors).length > 0 && (
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-sm border border-error bg-error/5 text-error font-body text-body-sm flex items-center gap-2"
+                    >
+                      <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                        error
+                      </span>
+                      <span>Please fix the highlighted fields below before submitting your inquiry.</span>
+                    </div>
+                  )}
+
                   <div className="grid-2-sub">
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="fullName" className="font-label text-label-md text-primary">
+                      <label htmlFor="contact-fullName" className="font-label text-label-md text-primary">
                         Full Name *
                       </label>
                       <input
-                        id="fullName"
+                        id="contact-fullName"
                         type="text"
                         required
+                        aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? "contact-fullName-error" : undefined}
                         value={formData.fullName}
-                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        placeholder="e.g., Rajesh Sharma"
-                        className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                        onChange={(e) => updateField("fullName", e.target.value)}
+                        onBlur={() => handleBlur("fullName")}
+                        placeholder="Your name"
+                        className={inputClass("fullName")}
                       />
+                      {errors.fullName && (
+                        <span id="contact-fullName-error" role="alert" className="font-body text-label-md text-error">
+                          {errors.fullName}
+                        </span>
+                      )}
                     </div>
+
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="company" className="font-label text-label-md text-primary">
+                      <label htmlFor="contact-company" className="font-label text-label-md text-primary">
                         Company / Organization *
                       </label>
                       <input
-                        id="company"
+                        id="contact-company"
                         type="text"
                         required
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? "contact-company-error" : undefined}
                         value={formData.company}
-                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                        placeholder="Utility, EPC, or Industrial Firm"
-                        className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                        onChange={(e) => updateField("company", e.target.value)}
+                        onBlur={() => handleBlur("company")}
+                        placeholder="Organization name"
+                        className={inputClass("company")}
                       />
+                      {errors.company && (
+                        <span id="contact-company-error" role="alert" className="font-body text-label-md text-error">
+                          {errors.company}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="grid-2-sub">
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="email" className="font-label text-label-md text-primary">
-                        Work Email *
+                      <label htmlFor="contact-email" className="font-label text-label-md text-primary">
+                        Email *
                       </label>
                       <input
-                        id="email"
+                        id="contact-email"
                         type="email"
                         required
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "contact-email-error" : undefined}
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        onChange={(e) => updateField("email", e.target.value)}
+                        onBlur={() => handleBlur("email")}
                         placeholder="name@company.com"
-                        className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                        className={inputClass("email")}
                       />
+                      {errors.email && (
+                        <span id="contact-email-error" role="alert" className="font-body text-label-md text-error">
+                          {errors.email}
+                        </span>
+                      )}
                     </div>
+
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="phone" className="font-label text-label-md text-primary">
+                      <label htmlFor="contact-phone" className="font-label text-label-md text-primary">
                         Phone Number
                       </label>
                       <input
-                        id="phone"
+                        id="contact-phone"
                         type="tel"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "contact-phone-error" : undefined}
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+91 00000 00000"
-                        className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                        onChange={(e) => updateField("phone", e.target.value)}
+                        onBlur={() => handleBlur("phone")}
+                        placeholder="Optional contact number"
+                        className={inputClass("phone")}
                       />
+                      {errors.phone && (
+                        <span id="contact-phone-error" role="alert" className="font-body text-label-md text-error">
+                          {errors.phone}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="subject" className="font-label text-label-md text-primary">
-                      Inquiry Department
+                    <label htmlFor="contact-subject" className="font-label text-label-md text-primary">
+                      Product / Service Inquiry
                     </label>
                     <select
-                      id="subject"
+                      id="contact-subject"
                       value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                      onChange={(e) => updateField("subject", e.target.value)}
                       className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
                     >
-                      <option>General Technical Inquiry</option>
-                      <option>Transformers &amp; Inverter-Duty Sales</option>
-                      <option>Switchgear, Panels &amp; Substations</option>
-                      <option>Busduct &amp; Cable Tray BOQ</option>
-                      <option>Factory Inspection / Quality Audit</option>
+                      <option>Oil Cooled Transformers</option>
+                      <option>Dry Type Transformers</option>
+                      <option>Power Distribution Panel</option>
+                      <option>Load Break Switch</option>
+                      <option>Installation Services</option>
+                      <option>Repairing Services</option>
+                      <option>Maintenance Services</option>
                     </select>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="message" className="font-label text-label-md text-primary">
-                      Project / Inquiry Details *
+                    <label htmlFor="contact-message" className="font-label text-label-md text-primary">
+                      Requirement Details *
                     </label>
                     <textarea
-                      id="message"
+                      id="contact-message"
                       rows={5}
                       required
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? "contact-message-error" : undefined}
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Share equipment requirements, voltage ratings, or consultant drawing questions..."
-                      className="px-3.5 py-2.5 rounded-sm border border-outline bg-surface text-body-sm text-dark-text focus:border-primary focus:outline-none"
+                      onChange={(e) => updateField("message", e.target.value)}
+                      onBlur={() => handleBlur("message")}
+                      placeholder="Share KVA rating, voltage class, or service requirements (min 10 characters)..."
+                      className={inputClass("message")}
                     />
+                    {errors.message && (
+                      <span id="contact-message-error" role="alert" className="font-body text-label-md text-error">
+                        {errors.message}
+                      </span>
+                    )}
                   </div>
 
                   <div>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-secondary-container transition-colors"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
                     >
                       <span>Submit Inquiry</span>
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -196,55 +313,33 @@ export default function ContactPage() {
               )}
             </div>
 
-            {/* Facility Info & 3D Preview */}
+            {/* Works Address & Real Product Image */}
             <aside className="rfq-aside-col flex flex-col gap-6">
               <div className="bg-surface-container border border-outline-variant rounded p-6 flex flex-col gap-4">
-                <h3 className="font-headline text-headline-sm text-primary">Corporate &amp; Plant Address</h3>
-                <ul className="flex flex-col gap-4 font-body text-body-sm text-dark-text">
-                  <li className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
-                      location_on
-                    </span>
-                    <div>
-                      <div className="font-semibold text-primary">Manufacturing Plant &amp; Head Office</div>
-                      <div className="text-secondary-text">
-                        Plot 42, Electrical Industrial Estate, Phase II, Manufacturing Hub
-                      </div>
-                    </div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
-                      mail
-                    </span>
-                    <div>
-                      <div className="font-semibold text-primary">Sales &amp; Engineering</div>
-                      <div className="text-secondary-text">sales@nakshatrapower.com</div>
-                    </div>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
-                      call
-                    </span>
-                    <div>
-                      <div className="font-semibold text-primary">Telephone</div>
-                      <div className="text-secondary-text">+91 22 4890 7200</div>
-                    </div>
-                  </li>
-                </ul>
+                <h3 className="font-headline text-headline-sm text-primary">WORKS</h3>
+                <div className="flex items-start gap-3 font-body text-body-sm text-dark-text">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                    location_on
+                  </span>
+                  <div>
+                    <div className="font-semibold text-primary">{companyInfo.legalName}</div>
+                    <div className="text-secondary-text mt-1">{companyInfo.worksAddress}</div>
+                  </div>
+                </div>
               </div>
 
-              <div className="rounded overflow-hidden border border-outline-variant bg-surface-container">
-                <div className="aspect-video w-full">
-                  <Electrical3DCanvas
-                    variant="substation"
-                    mode="shared"
-                    label="NAKSHATRA factory substation showcase"
+              <div className="rounded overflow-hidden border border-outline-variant bg-surface">
+                <div className="aspect-video w-full p-4 bg-surface">
+                  <img
+                    src="/images/oil-cooled-transformer-2.jpg"
+                    alt="Nakshatra Oil Cooled Transformer"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="p-4 bg-surface border-t border-outline-variant flex items-center justify-between">
-                  <span className="font-label text-label-md text-primary">Factory Acceptance Testing Available</span>
+                  <span className="font-label text-label-md text-primary">BIS Certified Facility</span>
                   <Link href="/manufacturing" className="font-label text-label-md text-electrical-orange hover:underline">
-                    View Facility →
+                    Quality &amp; Testing →
                   </Link>
                 </div>
               </div>

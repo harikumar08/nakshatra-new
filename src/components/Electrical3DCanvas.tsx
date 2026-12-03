@@ -5,33 +5,8 @@ import * as THREE from "three";
 import type { SceneVariant } from "@/data/nakshatraData";
 import { buildThreeScene } from "@/lib/threeScenes";
 
-/**
- * Shared single-renderer pool for card previews so we never exceed browser WebGL context limits,
- * while dedicated interactive canvases (Hero, Product Detail 3D Viewer) can use direct WebGL.
- */
-let sharedRenderer: THREE.WebGLRenderer | null = null;
-
-function getSharedRenderer(): THREE.WebGLRenderer | null {
-  if (typeof window === "undefined") return null;
-  if (sharedRenderer) return sharedRenderer;
-  try {
-    const offscreen = document.createElement("canvas");
-    sharedRenderer = new THREE.WebGLRenderer({
-      canvas: offscreen,
-      antialias: true,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
-    sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    return sharedRenderer;
-  } catch {
-    return null;
-  }
-}
-
 interface Electrical3DCanvasProps {
   variant: SceneVariant;
-  mode?: "dedicated" | "shared";
   interactive?: boolean;
   className?: string;
   label?: string;
@@ -39,14 +14,13 @@ interface Electrical3DCanvasProps {
 
 export default function Electrical3DCanvas({
   variant,
-  mode = "shared",
   interactive = true,
   className = "",
   label,
 }: Electrical3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pointerRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const pointerRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, dragging: false, lastX: 0, lastY: 0, dragOffsetX: 0, dragOffsetY: 0 });
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -59,24 +33,20 @@ export default function Electrical3DCanvas({
     const height = Math.max(Math.floor(rect.height), 180);
 
     let built: ReturnType<typeof buildThreeScene> | null = null;
-    let dedicatedRenderer: THREE.WebGLRenderer | null = null;
+    let renderer: THREE.WebGLRenderer | null = null;
 
     try {
       built = buildThreeScene(variant, width, height);
-      if (mode === "dedicated") {
-        dedicatedRenderer = new THREE.WebGLRenderer({
-          canvas,
-          antialias: true,
-          alpha: false,
-          powerPreference: "high-performance",
-        });
-        dedicatedRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        dedicatedRenderer.setSize(width, height, false);
-      } else {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-      }
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.setSize(width, height, false);
     } catch {
       setWebglFailed(true);
       return;
@@ -87,24 +57,18 @@ export default function Electrical3DCanvas({
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     observer.observe(container);
 
     const handleResize = () => {
-      if (!container || !canvas || !built) return;
+      if (!container || !renderer || !built) return;
       const r = container.getBoundingClientRect();
       const w = Math.max(Math.floor(r.width), 240);
       const h = Math.max(Math.floor(r.height), 150);
       built.camera.aspect = w / h;
       built.camera.updateProjectionMatrix();
-      if (dedicatedRenderer) {
-        dedicatedRenderer.setSize(w, h, false);
-      } else {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-      }
+      renderer.setSize(w, h, false);
     };
 
     const resizeObserver = new ResizeObserver(handleResize);
@@ -115,32 +79,21 @@ export default function Electrical3DCanvas({
 
     const renderFrame = (now: number) => {
       rafId = requestAnimationFrame(renderFrame);
-      if (!isVisible || !built) return;
+      if (!isVisible || !built || !renderer) return;
 
       const elapsed = Math.max(0, (now - startTime) * 0.001);
-      pointerRef.current.x += (pointerRef.current.targetX - pointerRef.current.x) * 0.08;
-      pointerRef.current.y += (pointerRef.current.targetY - pointerRef.current.y) * 0.08;
+      const desiredX = pointerRef.current.targetX + pointerRef.current.dragOffsetX;
+      const desiredY = pointerRef.current.targetY + pointerRef.current.dragOffsetY;
+      pointerRef.current.x += (desiredX - pointerRef.current.x) * 0.08;
+      pointerRef.current.y += (desiredY - pointerRef.current.y) * 0.08;
+
       built.update(elapsed, pointerRef.current.x, pointerRef.current.y);
-
-      if (dedicatedRenderer) {
-        dedicatedRenderer.render(built.scene, built.camera);
-      } else {
-        const renderer = getSharedRenderer();
-        if (!renderer) return;
-        const r = container.getBoundingClientRect();
-        const w = Math.max(Math.floor(r.width), 240);
-        const h = Math.max(Math.floor(r.height), 150);
-        renderer.setSize(w, h, false);
-        renderer.render(built.scene, built.camera);
-
-        const ctx2d = canvas.getContext("2d");
-        if (ctx2d) {
-          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-          ctx2d.drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
-        }
-      }
+      renderer.render(built.scene, built.camera);
     };
 
+    // Paint initial frame immediately
+    built.update(0, 0, 0);
+    renderer.render(built.scene, built.camera);
     rafId = requestAnimationFrame(renderFrame);
 
     return () => {
@@ -148,20 +101,41 @@ export default function Electrical3DCanvas({
       observer.disconnect();
       resizeObserver.disconnect();
       built?.dispose();
-      dedicatedRenderer?.dispose();
+      renderer?.dispose();
     };
-  }, [variant, mode]);
+  }, [variant]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    pointerRef.current.dragging = true;
+    pointerRef.current.lastX = e.clientX;
+    pointerRef.current.lastY = e.clientY;
+  };
+
+  const handlePointerUp = () => {
+    pointerRef.current.dragging = false;
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    pointerRef.current.targetX = nx;
-    pointerRef.current.targetY = ny;
+    if (pointerRef.current.dragging) {
+      const dx = (e.clientX - pointerRef.current.lastX) / Math.max(rect.width, 1);
+      const dy = (e.clientY - pointerRef.current.lastY) / Math.max(rect.height, 1);
+      pointerRef.current.dragOffsetX += dx * 3.0;
+      pointerRef.current.dragOffsetY = Math.max(-0.7, Math.min(0.7, pointerRef.current.dragOffsetY + dy * 1.6));
+      pointerRef.current.lastX = e.clientX;
+      pointerRef.current.lastY = e.clientY;
+    } else {
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      pointerRef.current.targetX = nx * 0.55;
+      pointerRef.current.targetY = ny * 0.35;
+    }
   };
 
   const handlePointerLeave = () => {
+    pointerRef.current.dragging = false;
     pointerRef.current.targetX = 0;
     pointerRef.current.targetY = 0;
   };
@@ -169,9 +143,11 @@ export default function Electrical3DCanvas({
   return (
     <div
       ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative w-full h-full overflow-hidden select-none ${className}`}
+      className={`relative w-full h-full overflow-hidden select-none ${interactive ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
       role={label ? "img" : undefined}
       aria-label={label}
     >
@@ -180,7 +156,9 @@ export default function Electrical3DCanvas({
           <span className="material-symbols-outlined text-headline-lg text-electrical-orange mb-2" aria-hidden="true">
             bolt
           </span>
-          <span className="font-label text-label-md uppercase tracking-wider">{label || "NAKSHATRA 3D Power System"}</span>
+          <span className="font-label text-label-md uppercase tracking-wider text-center">
+            {label || "Nakshatra 3D Electrical Equipment"}
+          </span>
         </div>
       ) : (
         <canvas ref={canvasRef} className="w-full h-full block" />

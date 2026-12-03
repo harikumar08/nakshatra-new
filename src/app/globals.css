@@ -100,7 +100,7 @@ body {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 28px;
   height: 100%;
 }
 
@@ -141,7 +141,7 @@ body {
 
 .mega-menu-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -210,7 +210,7 @@ body {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 48px;
-  align-items: center;
+  align-items: start;
 }
 
 .grid-2-feature-left {
@@ -251,9 +251,16 @@ body {
   grid-column: span 4 / span 4;
 }
 
-.footer-col-links,
-.footer-col-contact {
+.footer-col-links {
+  grid-column: span 3 / span 3;
+}
+
+.footer-col-products {
   grid-column: span 2 / span 2;
+}
+
+.footer-col-contact {
+  grid-column: span 3 / span 3;
 }
 
 .grid-4-trust > *,
@@ -306,7 +313,7 @@ body {
 /* --- Approved Media Query 3: @media (min-width: 1200px) and (max-width: 1399.98px) --- */
 @media (min-width: 1200px) and (max-width: 1399.98px) {
   .desktop-nav {
-    gap: 16px;
+    gap: 22px;
   }
   .hero-canvas-frame {
     height: 580px;
@@ -347,12 +354,9 @@ body {
   .footer-grid {
     gap: 24px;
   }
-  .footer-col-brand {
-    grid-column: span 3 / span 3;
-  }
-  .footer-col-links {
-    grid-column: span 2 / span 2;
-  }
+  .footer-col-brand,
+  .footer-col-products,
+  .footer-col-links,
   .footer-col-contact {
     grid-column: span 3 / span 3;
   }
@@ -400,6 +404,7 @@ body {
     gap: 32px;
   }
   .footer-col-brand,
+  .footer-col-products,
   .footer-col-links,
   .footer-col-contact {
     grid-column: span 1 / span 1;
@@ -471,6 +476,7 @@ body {
     gap: 28px;
   }
   .footer-col-brand,
+  .footer-col-products,
   .footer-col-links,
   .footer-col-contact {
     grid-column: span 1 / span 1;

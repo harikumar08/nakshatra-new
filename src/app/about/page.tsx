@@ -4,20 +4,21 @@ import Link from "next/link";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
 import FinalCtaBanner from "@/components/FinalCtaBanner";
+import { companyInfo } from "@/data/nakshatraData";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about NAKSHATRA — engineering, manufacturing, and testing reliable power transmission and distribution equipment.",
+    "Nakshatra Transformers and Switchgears Pvt. Ltd. — manufacturing Oil Cooled Transformers, Dry Type Transformers, Panels & Load Break Switches since 2010.",
 };
 
 export default function AboutPage() {
   return (
     <>
       <PageHeaderBanner
-        badge="Corporate Profile"
-        title="Powering Reliability Across Transmission & Distribution"
-        description="NAKSHATRA manufactures heavy electrical equipment engineered for grid stability, industrial uptime, and renewable energy integration."
+        badge="Company Profile"
+        title={companyInfo.legalName}
+        description="Manufacturing high-quality Oil Cooled Transformers, Dry Type Transformers, Power Distribution Panels & Load Break Switches with an experienced team since 2010."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
       />
 
@@ -26,29 +27,28 @@ export default function AboutPage() {
         <div className="container">
           <div className="grid-2-feature">
             <div className="grid-2-feature-left flex flex-col gap-5">
-              <h2 className="section-headline text-primary">Engineering-Led Manufacturing</h2>
-              <p className="font-body text-body-md text-secondary-text text-pretty">
-                NAKSHATRA combines precision electrical design, vertical fabrication, and disciplined routine testing to deliver transformers, switchgear panels, substations, busduct systems, and cable management infrastructure.
-              </p>
-              <p className="font-body text-body-md text-secondary-text text-pretty">
-                From state power utilities and EPC turnkey contractors to solar parks and heavy process plants, our equipment is built to perform reliably under demanding thermal, harmonic, and short-circuit conditions.
-              </p>
+              <h2 className="section-headline text-primary">Who We Are</h2>
+              {companyInfo.aboutParagraphs.map((para) => (
+                <p key={para} className="font-body text-body-md text-secondary-text text-pretty">
+                  {para}
+                </p>
+              ))}
               <div className="grid-2-sub pt-2">
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
-                  <div className="font-headline text-headline-md text-primary">Up to 132 kV</div>
-                  <div className="font-body text-body-sm text-secondary-text">Voltage Class Capability</div>
+                  <div className="font-headline text-headline-md text-primary">Since 2010</div>
+                  <div className="font-body text-body-sm text-secondary-text">Experienced Manufacturing Team</div>
                 </div>
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
-                  <div className="font-headline text-headline-md text-primary">50 MVA</div>
-                  <div className="font-body text-body-sm text-secondary-text">Max Power Transformer Rating</div>
+                  <div className="font-headline text-headline-md text-primary">BIS Certified</div>
+                  <div className="font-body text-body-sm text-secondary-text">Level 3 Tested up to 2500 KVA, 11 KV (IS:1180)</div>
                 </div>
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
-                  <div className="font-headline text-headline-md text-primary">100%</div>
-                  <div className="font-body text-body-sm text-secondary-text">In-House Routine Tested</div>
+                  <div className="font-headline text-headline-md text-primary">Up to 33 KV</div>
+                  <div className="font-body text-body-sm text-secondary-text">Oil Cooled &amp; Dry Type Transformers</div>
                 </div>
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
-                  <div className="font-headline text-headline-md text-primary">5 Divisions</div>
-                  <div className="font-body text-body-sm text-secondary-text">Integrated T&amp;D Portfolio</div>
+                  <div className="font-headline text-headline-md text-primary">4 Core Lines</div>
+                  <div className="font-body text-body-sm text-secondary-text">Transformers, Panels &amp; Load Break Switches</div>
                 </div>
               </div>
             </div>
@@ -57,24 +57,24 @@ export default function AboutPage() {
               <div className="rounded overflow-hidden border border-outline-variant bg-[#051226] p-6 flex flex-col items-center gap-4">
                 <img
                   src="/images/nakshatra-logo.jpg"
-                  alt="NAKSHATRA Powering Reliability Official Brand Emblem"
+                  alt={companyInfo.legalName}
                   className="w-full h-auto rounded-sm object-contain"
                 />
                 <div className="w-full pt-3 border-t border-on-primary/15 flex items-center justify-between text-primary-container font-label text-label-md">
-                  <span>NAKSHATRA Power Equipment</span>
-                  <span className="text-electrical-orange">IS / IEC / IEEE Compliant</span>
+                  <span>{companyInfo.legalName}</span>
+                  <span className="text-electrical-orange">Hyderabad, India</span>
                 </div>
               </div>
-              <div className="rounded overflow-hidden border border-outline-variant bg-surface-container">
-                <div className="aspect-video w-full">
+              <div className="rounded overflow-hidden border border-outline-variant bg-surface">
+                <div className="aspect-video w-full p-4 bg-surface">
                   <img
-                    src="/images/power-transformer.jpg"
-                    alt="NAKSHATRA Heavy Power Transformer Assembly"
-                    className="w-full h-full object-contain bg-surface"
+                    src="/images/oil-cooled-transformer.jpg"
+                    alt="Nakshatra Oil Cooled Transformer"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="px-4 py-3 bg-surface border-t border-outline-variant font-label text-label-md text-primary">
-                  Oil-Cooled Power Transformer Unit — Factory Finished
+                  Nakshatra Oil Cooled Distribution Transformer — BIS Certified (IS:1180)
                 </div>
               </div>
             </div>
@@ -82,43 +82,27 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Core Pillars */}
+      {/* Vision & Mission */}
       <section className="bg-surface-container section-pad border-y border-outline-variant">
         <div className="container">
-          <div className="flex flex-col gap-2 mb-10">
-            <h2 className="section-headline text-primary">Our Engineering Principles</h2>
+          <div className="flex flex-col gap-2 mb-8">
+            <h2 className="section-headline text-primary">Vision &amp; Mission</h2>
             <p className="font-body text-body-md text-dark-text max-w-2xl text-pretty">
-              Every project is backed by responsive engineering coordination and transparent manufacturing milestones.
+              Guided by honesty, integrity, technological innovation, and exceeding customer expectations.
             </p>
           </div>
-          <div className="grid-3-cards">
-            <div className="bg-surface border border-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="material-symbols-outlined text-headline-md text-electrical-orange" aria-hidden="true">
-                architecture
-              </span>
-              <h3 className="font-headline text-headline-sm text-primary">Design Precision</h3>
-              <p className="font-body text-body-sm text-secondary-text text-pretty">
-                Thermal, electromagnetic, and short-circuit force validation prior to releasing shop floor drawings.
-              </p>
-            </div>
-            <div className="bg-surface border border-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="material-symbols-outlined text-headline-md text-electrical-orange" aria-hidden="true">
-                verified
-              </span>
-              <h3 className="font-headline text-headline-sm text-primary">Certified Quality</h3>
-              <p className="font-body text-body-sm text-secondary-text text-pretty">
-                Traceable CRGO steel, electrolytic copper, and high-grade insulation materials verified at incoming inspection.
-              </p>
-            </div>
-            <div className="bg-surface border border-outline-variant rounded p-6 flex flex-col gap-3">
-              <span className="material-symbols-outlined text-headline-md text-electrical-orange" aria-hidden="true">
-                schedule
-              </span>
-              <h3 className="font-headline text-headline-sm text-primary">Schedule Reliability</h3>
-              <p className="font-body text-body-sm text-secondary-text text-pretty">
-                Synchronized manufacturing bays aligned with EPC erection timelines and utility delivery commitments.
-              </p>
-            </div>
+          <div className="grid-2-cols">
+            {companyInfo.visionAndMission.map((item) => (
+              <div
+                key={item}
+                className="bg-surface border border-outline-variant rounded p-5 flex items-start gap-3"
+              >
+                <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                  check_circle
+                </span>
+                <span className="font-body text-body-md text-dark-text">{item}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -131,24 +115,26 @@ export default function AboutPage() {
               <div className="rounded overflow-hidden border border-outline-variant bg-surface-container">
                 <div className="aspect-[4/3] w-full">
                   <Electrical3DCanvas
-                    variant="coil-winding"
-                    mode="dedicated"
-                    label="3D view of coil winding and testing bay"
+                    variant="testing-bay"
+                    label="3D view of Nakshatra design and testing facility"
                   />
                 </div>
               </div>
             </div>
             <div className="grid-2-feature-right flex flex-col gap-4">
-              <h2 className="section-headline text-primary">Integrated Manufacturing &amp; Testing</h2>
+              <h2 className="section-headline text-primary">Advanced Design &amp; Testing Facility</h2>
               <p className="font-body text-body-md text-secondary-text text-pretty">
-                Our facility integrates sheet-metal fabrication, core lamination stacking, precision coil winding, vacuum drying, and automated high-voltage routine testing under one roof.
+                Our Gagillapur, Hyderabad works is equipped with advanced design and testing instrumentation to ensure precision and reliability in every transformer, panel, and load break switch we deliver.
               </p>
+              <div className="p-4 rounded-sm bg-surface-container border border-outline-variant font-body text-body-sm text-dark-text">
+                <strong className="text-primary">WORKS:</strong> {companyInfo.worksAddress}
+              </div>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/manufacturing"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity"
                 >
-                  <span>View Manufacturing Capabilities</span>
+                  <span>Quality &amp; Testing Standards</span>
                   <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                     arrow_forward
                   </span>
@@ -157,7 +143,7 @@ export default function AboutPage() {
                   href="/products"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-sm border border-outline bg-surface text-primary font-label text-label-lg hover:bg-surface-container transition-colors"
                 >
-                  <span>Browse Product Range</span>
+                  <span>Explore Products</span>
                 </Link>
               </div>
             </div>

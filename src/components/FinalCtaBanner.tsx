@@ -14,7 +14,7 @@ export default function FinalCtaBanner() {
           </div>
           <Link
             href="/rfq"
-            className="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface transition-colors duration-state-change ease-state-change shrink-0"
+            className="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-[#E06910] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface transition-all duration-state-change ease-state-change shrink-0"
           >
             <span>Submit Your RFQ</span>
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">

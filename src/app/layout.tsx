@@ -5,11 +5,11 @@ import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: {
-    default: "NAKSHATRA — Powering Reliability | Power Transmission & Distribution Equipment",
-    template: "%s | NAKSHATRA Power Equipment",
+    default: "Nakshatra Transformers and Switchgears Pvt. Ltd. | Powering Reliability",
+    template: "%s | Nakshatra Transformers and Switchgears Pvt. Ltd.",
   },
   description:
-    "Power transmission and distribution equipment manufacturer delivering transformers, HT/LT switchgear, package substations, busduct systems, and cable trays for utilities, industries, and renewable energy projects.",
+    "Manufacturer of Oil Cooled Transformers, Dry Type Transformers, Power Distribution Panels, and Load Break Switches in Hyderabad, India. Team experienced since 2010.",
 };
 
 export default function RootLayout({
