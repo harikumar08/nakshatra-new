@@ -1,7 +1,6 @@
 {
-  "/products/[category]/page": "app/products/[category]/page.js",
-  "/manufacturing/page": "app/manufacturing/page.js",
-  "/contact/page": "app/contact/page.js",
+  "/api/send-inquiry/route": "app/api/send-inquiry/route.js",
   "/rfq/page": "app/rfq/page.js",
+  "/contact/page": "app/contact/page.js",
   "/page": "app/page.js"
 }

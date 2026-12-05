@@ -1,1 +1,8 @@
 node_modules
+.next
+.next-verify
+out
+.env
+.env.local
+.env.*.local
+npm-debug.log*

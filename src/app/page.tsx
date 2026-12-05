@@ -8,21 +8,19 @@ import { companyInfo, productsList, servicesList } from "@/data/nakshatraData";
 export default function HomePage() {
   return (
     <>
-      {/* Section 1: Hero with Non-Interactive Video-Like 3D Background */}
-      <section className="relative bg-[#0B1F33] overflow-hidden">
+      {/* Section 1: Hero with Static Banner Background Image */}
+      <section className="relative bg-primary overflow-hidden">
         <div className="hero-canvas-frame">
-          <div className="absolute inset-0 pointer-events-none">
-            <Electrical3DCanvas
-              variant="hero-substation"
-              interactive={false}
-              label="Animated 3D Nakshatra high-voltage substation background"
-            />
-          </div>
+          <img
+            src="/images/bannermain.png"
+            alt="Nakshatra Transformers, Power Distribution Panel & Load Break Switch Facility"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          />
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                "linear-gradient(90deg, rgba(11, 31, 51, 0.96) 0%, rgba(18, 48, 74, 0.88) 42%, rgba(18, 48, 74, 0.45) 70%, rgba(18, 48, 74, 0.22) 100%)",
+                "linear-gradient(90deg, rgba(18, 48, 74, 0.94) 0%, rgba(18, 48, 74, 0.80) 40%, rgba(18, 48, 74, 0.28) 70%, rgba(18, 48, 74, 0.08) 100%)",
             }}
           />
           <div className="absolute inset-0 flex items-center pointer-events-none">
@@ -378,11 +376,11 @@ export default function HomePage() {
 
             <div className="grid-2-feature-right flex flex-col gap-6">
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
-                <div className="aspect-video w-full p-4 bg-surface">
+                <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/oil-cooled-transformer-2.jpg"
+                    src="/images/OilCooledTransformer.png"
                     alt="Nakshatra Oil Cooled Distribution Transformer"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="px-5 py-3.5 bg-surface border-t border-outline-variant flex items-center justify-between gap-4">

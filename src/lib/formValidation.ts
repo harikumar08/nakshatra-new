@@ -73,3 +73,98 @@ export function validateOptionalText(
   }
   return undefined;
 }
+
+export type ContactField = "fullName" | "company" | "email" | "phone" | "subject" | "message";
+
+export interface ContactFormState {
+  fullName: string;
+  company: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}
+
+export function validateContactForm(data: ContactFormState): FieldErrors<ContactField> {
+  const errors: FieldErrors<ContactField> = {};
+  const fullNameErr = validateRequiredText(data.fullName, "Full Name", 2, 100);
+  if (fullNameErr) errors.fullName = fullNameErr;
+
+  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
+  if (companyErr) errors.company = companyErr;
+
+  const emailErr = validateEmail(data.email);
+  if (emailErr) errors.email = emailErr;
+
+  const phoneErr = validatePhone(data.phone, false);
+  if (phoneErr) errors.phone = phoneErr;
+
+  const subjectErr = validateRequiredText(data.subject, "Product / Service Inquiry", 2, 120);
+  if (subjectErr) errors.subject = subjectErr;
+
+  const msgErr = validateRequiredText(data.message, "Requirement Details", 10, 1500);
+  if (msgErr) errors.message = msgErr;
+
+  return errors;
+}
+
+export type RfqField =
+  | "selectedItem"
+  | "rating"
+  | "voltageClass"
+  | "windingMaterial"
+  | "quantity"
+  | "company"
+  | "contactName"
+  | "email"
+  | "phone"
+  | "notes";
+
+export interface RfqFormState {
+  selectedItem: string;
+  rating: string;
+  voltageClass: string;
+  windingMaterial: string;
+  quantity: string;
+  company: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  notes: string;
+}
+
+export function validateRfqForm(data: RfqFormState): FieldErrors<RfqField> {
+  const errors: FieldErrors<RfqField> = {};
+
+  const itemErr = validateRequiredText(data.selectedItem, "Product or Service", 2, 100);
+  if (itemErr) errors.selectedItem = itemErr;
+
+  const ratingErr = validateRequiredText(data.rating, "Capacity / Current Rating", 2, 80);
+  if (ratingErr) errors.rating = ratingErr;
+
+  const voltageErr = validateRequiredText(data.voltageClass, "Voltage Class / Operational Voltage", 2, 80);
+  if (voltageErr) errors.voltageClass = voltageErr;
+
+  const windingErr = validateOptionalText(data.windingMaterial, "Winding / Protection Preference", 100);
+  if (windingErr) errors.windingMaterial = windingErr;
+
+  const qtyErr = validateQuantity(data.quantity);
+  if (qtyErr) errors.quantity = qtyErr;
+
+  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
+  if (companyErr) errors.company = companyErr;
+
+  const contactErr = validateRequiredText(data.contactName, "Contact Name", 2, 100);
+  if (contactErr) errors.contactName = contactErr;
+
+  const emailErr = validateEmail(data.email);
+  if (emailErr) errors.email = emailErr;
+
+  const phoneErr = validatePhone(data.phone, true);
+  if (phoneErr) errors.phone = phoneErr;
+
+  const notesErr = validateOptionalText(data.notes, "Additional Technical Requirements", 1500);
+  if (notesErr) errors.notes = notesErr;
+
+  return errors;
+}

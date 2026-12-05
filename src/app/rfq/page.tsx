@@ -7,74 +7,11 @@ import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
 import { productsList, servicesList, type SceneVariant } from "@/data/nakshatraData";
 import {
-  validateEmail,
-  validateOptionalText,
-  validatePhone,
-  validateQuantity,
-  validateRequiredText,
+  validateRfqForm,
   type FieldErrors,
+  type RfqField,
+  type RfqFormState,
 } from "@/lib/formValidation";
-
-type RfqField =
-  | "selectedItem"
-  | "rating"
-  | "voltageClass"
-  | "windingMaterial"
-  | "quantity"
-  | "company"
-  | "contactName"
-  | "email"
-  | "phone"
-  | "notes";
-
-interface RfqFormState {
-  selectedItem: string;
-  rating: string;
-  voltageClass: string;
-  windingMaterial: string;
-  quantity: string;
-  company: string;
-  contactName: string;
-  email: string;
-  phone: string;
-  notes: string;
-}
-
-function validateRfqForm(data: RfqFormState): FieldErrors<RfqField> {
-  const errors: FieldErrors<RfqField> = {};
-
-  const itemErr = validateRequiredText(data.selectedItem, "Product or Service", 2, 100);
-  if (itemErr) errors.selectedItem = itemErr;
-
-  const ratingErr = validateRequiredText(data.rating, "Capacity / Current Rating", 2, 80);
-  if (ratingErr) errors.rating = ratingErr;
-
-  const voltageErr = validateRequiredText(data.voltageClass, "Voltage Class / Operational Voltage", 2, 80);
-  if (voltageErr) errors.voltageClass = voltageErr;
-
-  const windingErr = validateOptionalText(data.windingMaterial, "Winding / Protection Preference", 100);
-  if (windingErr) errors.windingMaterial = windingErr;
-
-  const qtyErr = validateQuantity(data.quantity);
-  if (qtyErr) errors.quantity = qtyErr;
-
-  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
-  if (companyErr) errors.company = companyErr;
-
-  const contactErr = validateRequiredText(data.contactName, "Contact Name", 2, 100);
-  if (contactErr) errors.contactName = contactErr;
-
-  const emailErr = validateEmail(data.email);
-  if (emailErr) errors.email = emailErr;
-
-  const phoneErr = validatePhone(data.phone, true);
-  if (phoneErr) errors.phone = phoneErr;
-
-  const notesErr = validateOptionalText(data.notes, "Additional Technical Requirements", 1500);
-  if (notesErr) errors.notes = notesErr;
-
-  return errors;
-}
 
 function RfqBuilderContent() {
   const searchParams = useSearchParams();
@@ -101,6 +38,8 @@ function RfqBuilderContent() {
   const [touched, setTouched] = useState<Partial<Record<RfqField, boolean>>>({});
   const [errors, setErrors] = useState<FieldErrors<RfqField>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   useEffect(() => {
@@ -116,6 +55,7 @@ function RfqBuilderContent() {
   const updateField = (field: RfqField, value: string) => {
     const next = { ...formData, [field]: value };
     setFormData(next);
+    setSubmitError(null);
     if (touched[field] || submitAttempted) {
       setErrors(validateRfqForm(next));
     }
@@ -126,9 +66,11 @@ function RfqBuilderContent() {
     setErrors(validateRfqForm(formData));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitAttempted(true);
+    setSubmitError(null);
+
     const nextErrors = validateRfqForm(formData);
     setErrors(nextErrors);
 
@@ -139,8 +81,33 @@ function RfqBuilderContent() {
       return;
     }
 
-    const refId = `NK-RFQ-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedRef(refId);
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/send-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formType: "rfq", ...formData }),
+      });
+
+      const payload = (await res.json()) as {
+        ok?: boolean;
+        referenceId?: string;
+        error?: string;
+        errors?: FieldErrors<RfqField>;
+      };
+
+      if (!res.ok) {
+        if (payload.errors) setErrors(payload.errors);
+        setSubmitError(payload.error || "Unable to send your RFQ. Please try again.");
+        return;
+      }
+
+      setSubmittedRef(payload.referenceId || "NK-RFQ");
+    } catch {
+      setSubmitError("Network error while sending your RFQ. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClass = (field: RfqField) =>
@@ -161,7 +128,7 @@ function RfqBuilderContent() {
                   RFQ Reference: {submittedRef}
                 </div>
                 <h2 className="font-headline text-headline-md text-primary">
-                  Request for Quotation Received
+                  Request for Quotation Sent to Support Team
                 </h2>
                 <p className="font-body text-body-md text-secondary-text">
                   Thank you, <strong className="text-dark-text">{formData.contactName.trim()}</strong>. Your specification for{" "}
@@ -169,7 +136,7 @@ function RfqBuilderContent() {
                     {formData.quantity.trim()}x {formData.selectedItem}
                   </strong>{" "}
                   ({formData.rating.trim()}, {formData.voltageClass.trim()}
-                  {formData.windingMaterial.trim() ? `, ${formData.windingMaterial.trim()}` : ""}) has been logged.
+                  {formData.windingMaterial.trim() ? `, ${formData.windingMaterial.trim()}` : ""}) has been forwarded to our support email.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button
@@ -177,6 +144,7 @@ function RfqBuilderContent() {
                     onClick={() => {
                       setSubmittedRef(null);
                       setSubmitAttempted(false);
+                      setSubmitError(null);
                       setTouched({});
                       setErrors({});
                     }}
@@ -212,6 +180,18 @@ function RfqBuilderContent() {
                       error
                     </span>
                     <span>Please fix the highlighted fields below before submitting your RFQ.</span>
+                  </div>
+                )}
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-sm border border-error bg-error/5 text-error font-body text-body-sm flex items-center gap-2"
+                  >
+                    <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                      error
+                    </span>
+                    <span>{submitError}</span>
                   </div>
                 )}
 
@@ -467,9 +447,10 @@ function RfqBuilderContent() {
                 <div>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                   >
-                    <span>Submit Your RFQ</span>
+                    <span>{isSubmitting ? "Sending RFQ..." : "Submit Your RFQ"}</span>
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                       arrow_forward
                     </span>

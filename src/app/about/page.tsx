@@ -66,11 +66,11 @@ export default function AboutPage() {
                 </div>
               </div>
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
-                <div className="aspect-video w-full p-4 bg-surface">
+                <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/oil-cooled-transformer.jpg"
+                    src="/images/OilCooledTransformer.png"
                     alt="Nakshatra Oil Cooled Transformer"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="px-4 py-3 bg-surface border-t border-outline-variant font-label text-label-md text-primary">

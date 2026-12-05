@@ -5,15 +5,13 @@ import Link from "next/link";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import { companyInfo } from "@/data/nakshatraData";
 import {
-  validateEmail,
-  validatePhone,
-  validateRequiredText,
+  validateContactForm,
+  type ContactField,
+  type ContactFormState,
   type FieldErrors,
 } from "@/lib/formValidation";
 
-type ContactField = "fullName" | "company" | "email" | "phone" | "subject" | "message";
-
-const initialContactState = {
+const initialContactState: ContactFormState = {
   fullName: "",
   company: "",
   email: "",
@@ -22,36 +20,19 @@ const initialContactState = {
   message: "",
 };
 
-function validateContactForm(data: typeof initialContactState): FieldErrors<ContactField> {
-  const errors: FieldErrors<ContactField> = {};
-  const fullNameErr = validateRequiredText(data.fullName, "Full Name", 2, 100);
-  if (fullNameErr) errors.fullName = fullNameErr;
-
-  const companyErr = validateRequiredText(data.company, "Company / Organization", 2, 120);
-  if (companyErr) errors.company = companyErr;
-
-  const emailErr = validateEmail(data.email);
-  if (emailErr) errors.email = emailErr;
-
-  const phoneErr = validatePhone(data.phone, false);
-  if (phoneErr) errors.phone = phoneErr;
-
-  const msgErr = validateRequiredText(data.message, "Requirement Details", 10, 1500);
-  if (msgErr) errors.message = msgErr;
-
-  return errors;
-}
-
 export default function ContactPage() {
-  const [formData, setFormData] = useState(initialContactState);
+  const [formData, setFormData] = useState<ContactFormState>(initialContactState);
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [errors, setErrors] = useState<FieldErrors<ContactField>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const updateField = (field: ContactField, value: string) => {
     const next = { ...formData, [field]: value };
     setFormData(next);
+    setSubmitError(null);
     if (touched[field] || submitAttempted) {
       setErrors(validateContactForm(next));
     }
@@ -62,9 +43,11 @@ export default function ContactPage() {
     setErrors(validateContactForm(formData));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitAttempted(true);
+    setSubmitError(null);
+
     const nextErrors = validateContactForm(formData);
     setErrors(nextErrors);
 
@@ -75,7 +58,33 @@ export default function ContactPage() {
       return;
     }
 
-    setSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/send-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formType: "contact", ...formData }),
+      });
+
+      const payload = (await res.json()) as {
+        ok?: boolean;
+        referenceId?: string;
+        error?: string;
+        errors?: FieldErrors<ContactField>;
+      };
+
+      if (!res.ok) {
+        if (payload.errors) setErrors(payload.errors);
+        setSubmitError(payload.error || "Unable to send your inquiry. Please try again.");
+        return;
+      }
+
+      setSubmittedRef(payload.referenceId || "NK-INQ");
+    } catch {
+      setSubmitError("Network error while sending your inquiry. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClass = (field: ContactField) =>
@@ -99,26 +108,25 @@ export default function ContactPage() {
           <div className="rfq-layout-grid">
             {/* Contact Form */}
             <div className="rfq-form-col bg-surface border border-outline-variant rounded p-6">
-              {submitted ? (
+              {submittedRef ? (
                 <div className="py-8 flex flex-col items-start gap-4">
-                  <div className="w-12 h-12 rounded-sm bg-secondary-container flex items-center justify-center text-electrical-orange">
-                    <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-                      check_circle
-                    </span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-secondary-container text-on-secondary-container font-label text-label-md">
+                    Inquiry Reference: {submittedRef}
                   </div>
                   <h2 className="font-headline text-headline-md text-primary">
-                    Inquiry Logged Successfully
+                    Inquiry Sent to Support Team
                   </h2>
                   <p className="font-body text-body-md text-secondary-text">
                     Thank you, <strong className="text-dark-text">{formData.fullName.trim()}</strong>. Your inquiry regarding{" "}
-                    <strong className="text-dark-text">{formData.subject}</strong> has been recorded for our team.
+                    <strong className="text-dark-text">{formData.subject}</strong> has been forwarded to our support email.
                   </p>
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => {
-                        setSubmitted(false);
+                        setSubmittedRef(null);
                         setSubmitAttempted(false);
+                        setSubmitError(null);
                         setTouched({});
                         setErrors({});
                         setFormData(initialContactState);
@@ -157,6 +165,18 @@ export default function ContactPage() {
                         error
                       </span>
                       <span>Please fix the highlighted fields below before submitting your inquiry.</span>
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-sm border border-error bg-error/5 text-error font-body text-body-sm flex items-center gap-2"
+                    >
+                      <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                        error
+                      </span>
+                      <span>{submitError}</span>
                     </div>
                   )}
 
@@ -301,9 +321,10 @@ export default function ContactPage() {
                   <div>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                     >
-                      <span>Submit Inquiry</span>
+                      <span>{isSubmitting ? "Sending..." : "Submit Inquiry"}</span>
                       <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                         arrow_forward
                       </span>
@@ -329,11 +350,11 @@ export default function ContactPage() {
               </div>
 
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
-                <div className="aspect-video w-full p-4 bg-surface">
+                <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/oil-cooled-transformer-2.jpg"
+                    src="/images/OilCooledTransformer.png"
                     alt="Nakshatra Oil Cooled Transformer"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="p-4 bg-surface border-t border-outline-variant flex items-center justify-between">

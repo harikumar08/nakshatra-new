@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { SceneVariant } from "@/data/nakshatraData";
 import { buildThreeScene } from "@/lib/threeScenes";
 
@@ -34,6 +35,8 @@ export default function Electrical3DCanvas({
 
     let built: ReturnType<typeof buildThreeScene> | null = null;
     let renderer: THREE.WebGLRenderer | null = null;
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let envTexture: THREE.Texture | null = null;
 
     try {
       built = buildThreeScene(variant, width, height);
@@ -45,8 +48,17 @@ export default function Electrical3DCanvas({
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.04;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setSize(width, height, false);
+
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      envTexture = pmrem.fromScene(roomEnv, 0.04).texture;
+      roomEnv.dispose();
+      built.scene.environment = envTexture;
+      built.scene.environmentIntensity = variant === "testing-bay" ? 0.8 : 0.9;
     } catch {
       setWebglFailed(true);
       return;
@@ -101,18 +113,24 @@ export default function Electrical3DCanvas({
       observer.disconnect();
       resizeObserver.disconnect();
       built?.dispose();
+      envTexture?.dispose();
+      pmrem?.dispose();
       renderer?.dispose();
     };
   }, [variant]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     pointerRef.current.dragging = true;
     pointerRef.current.lastX = e.clientX;
     pointerRef.current.lastY = e.clientY;
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
     pointerRef.current.dragging = false;
   };
 
@@ -145,9 +163,10 @@ export default function Electrical3DCanvas({
       ref={containerRef}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative w-full h-full overflow-hidden select-none ${interactive ? "cursor-grab active:cursor-grabbing" : ""} ${className}`}
+      className={`relative w-full h-full overflow-hidden select-none ${interactive ? "touch-none cursor-grab active:cursor-grabbing" : ""} ${className}`}
       role={label ? "img" : undefined}
       aria-label={label}
     >
