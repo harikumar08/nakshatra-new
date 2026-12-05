@@ -598,9 +598,6 @@ video {
 .h-20 {
   height: 5rem;
 }
-.h-44 {
-  height: 11rem;
-}
 .h-auto {
   height: auto;
 }
@@ -804,10 +801,6 @@ video {
 .bg-\[\#051226\] {
   --tw-bg-opacity: 1;
   background-color: rgb(5 18 38 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#0B1F33\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(11 31 51 / var(--tw-bg-opacity, 1));
 }
 .bg-electrical-orange {
   --tw-bg-opacity: 1;
@@ -1661,6 +1654,10 @@ body {
   --tw-border-opacity: 1;
   border-color: rgb(18 48 74 / var(--tw-border-opacity, 1));
 }
+.hover\:bg-\[\#0D253B\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(13 37 59 / var(--tw-bg-opacity, 1));
+}
 .hover\:bg-\[\#E06910\]:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(224 105 16 / var(--tw-bg-opacity, 1));
@@ -1672,10 +1669,6 @@ body {
 .hover\:bg-surface-container:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(243 245 247 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-\[\#0D253B\]:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(13 37 59 / var(--tw-bg-opacity, 1));
 }
 .hover\:text-electrical-orange:hover {
   --tw-text-opacity: 1;

@@ -63,7 +63,7 @@ export const productsList: ProductItem[] = [
     description:
       "Distribution Transformers made of Cold Rolled Grain Oriented (CRGO), Double Wound type can be supplied both liquid filled (Mineral Oil or Ester Oil). We have BIS certification and have tested level 3 distribution transformers up to 2500 KVA, 11 KV class, as per IS:1180.",
     scene: "oil-cooled",
-    images: ["/images/OilCooledTransformer.png", "/images/oil-cooled-transformer.jpg", "/images/oil-cooled-transformer-2.jpg"],
+    images: ["/images/OilCooledTransformer.png"],
     specialFeatures: [
       "Designs to meet various national and international standards",
       "Mineral Oil, Ester Oil as per customer requirement",
@@ -94,7 +94,7 @@ export const productsList: ProductItem[] = [
     description:
       "Dry-type Transformers are designed to meet customer specifications with various national and international standards. It is used to eliminate fire hazards, environmental contamination and maintenance. Cooling ducts in the windings allow heat to be dissipated naturally into the air.",
     scene: "dry-type",
-    images: ["/images/DryTypeTransformers.png", "/images/dry-type-transformer.jpg"],
+    images: ["/images/DryTypeTransformers.png"],
     specialFeatures: [
       "Eliminates fire hazards, environmental contamination, and oil maintenance",
       "Cooling ducts in the windings allow heat to be dissipated naturally into the air",

@@ -69,14 +69,14 @@ export default async function ProductDetailPage({
                   {prod.images.map((imgSrc, idx) => (
                     <div
                       key={imgSrc}
-                      className="rounded-sm border border-outline-variant bg-surface p-3 flex flex-col gap-2"
+                      className="rounded-sm border border-outline-variant bg-surface-container overflow-hidden flex flex-col"
                     >
                       <img
                         src={imgSrc}
                         alt={`${prod.name} view ${idx + 1}`}
-                        className="w-full h-44 object-contain"
+                        className="w-full aspect-video object-cover"
                       />
-                      <span className="font-label text-label-sm text-secondary-text text-center">
+                      <span className="py-2 font-label text-label-sm text-secondary-text text-center bg-surface border-t border-outline-variant">
                         Factory Unit Photo {prod.images.length > 1 ? `#${idx + 1}` : ""}
                       </span>
                     </div>
