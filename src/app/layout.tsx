@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   },
   description:
     "Manufacturer of Oil Cooled Transformers, Dry Type Transformers, Power Distribution Panels, and Load Break Switches in Hyderabad, India. Team experienced since 2010.",
+  icons: {
+    icon: "/images/nakshatra-icon.png",
+    apple: "/images/nakshatra-icon.png",
+  },
 };
 
 export default function RootLayout({
@@ -20,6 +24,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
           rel="stylesheet"

@@ -347,13 +347,26 @@ export default function ContactPage() {
                     <div className="text-secondary-text mt-1">{companyInfo.worksAddress}</div>
                   </div>
                 </div>
+                <div className="flex items-center gap-3 font-body text-body-sm text-dark-text pt-1 border-t border-outline-variant">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
+                    call
+                  </span>
+                  <a
+                    href={companyInfo.supportPhoneHref}
+                    className="font-medium text-primary hover:text-electrical-orange transition-colors"
+                  >
+                    +91 {companyInfo.supportPhone}
+                  </a>
+                </div>
               </div>
 
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
                 <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/OilCooledTransformer.png"
+                    src="/images/OilCooledTransformer.webp"
                     alt="Nakshatra Oil Cooled Transformer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -365,6 +378,108 @@ export default function ContactPage() {
                 </div>
               </div>
             </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Location Navigation & Interactive Map */}
+      <section className="bg-surface-container border-t border-outline-variant section-pad">
+        <div className="container">
+          <div className="bg-surface border border-outline-variant rounded-md overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Info & Navigation Actions */}
+            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="flex flex-col gap-4">
+                <div>
+                  <span className="font-label text-label-md text-electrical-orange uppercase tracking-wider">
+                    Our Works
+                  </span>
+                  <h2 className="font-headline text-headline-md text-primary mt-1">
+                    Hyderabad Manufacturing Works
+                  </h2>
+                  <p className="font-body text-body-sm text-secondary-text mt-2">
+                    {companyInfo.legalName}, Hyderabad, Telangana. Visit our manufacturing facility or reach out first — we&apos;re happy to meet in person.
+                  </p>
+                </div>
+
+                <ul className="flex flex-col gap-3 pt-1 font-body text-body-sm text-dark-text">
+                  <li className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0 mt-0.5" aria-hidden="true">
+                      location_on
+                    </span>
+                    <span className="text-secondary-text">{companyInfo.worksAddress}</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-title-md text-secondary-text shrink-0" aria-hidden="true">
+                      schedule
+                    </span>
+                    <span className="text-secondary-text">Mon–Sat, 9:00 AM – 6:00 PM</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-title-md text-secondary-text shrink-0" aria-hidden="true">
+                      call
+                    </span>
+                    <a
+                      href={companyInfo.supportPhoneHref}
+                      className="text-secondary-text hover:text-primary font-medium transition-colors"
+                    >
+                      +91 {companyInfo.supportPhone}
+                    </a>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-title-md text-secondary-text shrink-0" aria-hidden="true">
+                      verified
+                    </span>
+                    <span className="text-secondary-text">BIS Certified Design &amp; Testing Facility</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&destination=Sy.+No+145,165,+Beside+Indian+Oil+Petrol+Pump,+Gagillapur,+Hyderabad,+Telangana+500043"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="touch-manipulation inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-electrical-orange text-dark-text font-label text-label-lg hover:bg-[#E06910] hover:shadow-md transition-all"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    directions
+                  </span>
+                  <span>Get Directions</span>
+                </a>
+                <a
+                  href={companyInfo.supportPhoneHref}
+                  className="touch-manipulation inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-outline bg-surface text-primary font-label text-label-lg hover:bg-surface-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    call
+                  </span>
+                  <span>Call Support</span>
+                </a>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Sy.+No+145,165,+Beside+Indian+Oil+Petrol+Pump,+Gagillapur,+Hyderabad,+Telangana+500043"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="touch-manipulation inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-outline bg-surface text-primary font-label text-label-lg hover:bg-surface-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    open_in_new
+                  </span>
+                  <span>Open in Maps</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right Interactive Map */}
+            <div className="lg:col-span-7 min-h-[320px] sm:min-h-[360px] lg:min-h-[400px] bg-surface-container border-t lg:border-t-0 lg:border-l border-outline-variant">
+              <iframe
+                title="Nakshatra Transformers and Switchgears Works Location Map"
+                src="https://maps.google.com/maps?q=Indian+Oil+Petrol+Pump,+Gagillapur,+Hyderabad,+Telangana+500043&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="w-full h-full min-h-[320px] sm:min-h-[360px] lg:min-h-[400px] border-0 block"
+              />
+            </div>
           </div>
         </div>
       </section>

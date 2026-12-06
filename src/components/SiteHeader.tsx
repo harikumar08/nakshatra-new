@@ -8,6 +8,7 @@ import { productsList } from "@/data/nakshatraData";
 export default function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const menuWrapperRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -28,13 +29,21 @@ export default function SiteHeader() {
     clearCloseTimer();
     closeTimerRef.current = setTimeout(() => {
       setMegaOpen(false);
-    }, 180);
+    }, 100);
   };
 
   useEffect(() => {
     setMobileOpen(false);
+    setMobileProductsOpen(false);
     setMegaOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -63,25 +72,25 @@ export default function SiteHeader() {
   };
 
   const navLinkClass = (href: string) =>
-    `font-label text-label-lg py-1 whitespace-nowrap transition-colors duration-state-change ${
+    `touch-manipulation font-label text-label-lg py-2 px-1 whitespace-nowrap transition-colors duration-100 ${
       isActive(href)
         ? "text-primary border-b-2 border-electrical-orange"
         : "text-dark-text hover:text-primary"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-surface border-b border-outline-variant">
+    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant">
       <div className="container">
-        <div className="header-inner flex items-center justify-between h-20 gap-4">
+        <div className="header-inner flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-4">
           {/* Brand Logo */}
           <Link
             href="/"
-            className="flex items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-xs"
+            className="touch-manipulation flex items-center shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-xs"
           >
             <img
-              src="/images/nakshatra-logo.jpg"
+              src="/images/nakshatra-logo.png"
               alt="Nakshatra Transformers and Switchgears Pvt. Ltd."
-              className="h-14 w-auto rounded-sm object-contain border border-outline-variant bg-[#051226]"
+              className="h-10 sm:h-12 lg:h-14 w-auto object-contain"
             />
           </Link>
 
@@ -110,7 +119,7 @@ export default function SiteHeader() {
                   clearCloseTimer();
                   setMegaOpen((prev) => !prev);
                 }}
-                className={`inline-flex items-center gap-0.5 font-label text-label-lg py-1 -mr-1.5 whitespace-nowrap transition-colors duration-state-change ${
+                className={`touch-manipulation inline-flex items-center gap-0.5 font-label text-label-lg py-2 px-1 -mr-1.5 whitespace-nowrap transition-colors duration-100 cursor-pointer ${
                   isActive("/products") || megaOpen
                     ? "text-primary border-b-2 border-electrical-orange"
                     : "text-dark-text hover:text-primary"
@@ -189,10 +198,10 @@ export default function SiteHeader() {
           </nav>
 
           {/* Right CTA & Mobile Menu Button */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               href="/rfq"
-              className="header-cta-desktop items-center justify-center gap-gutter-sm px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-[#E06910] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-state-change ease-state-change"
+              className="touch-manipulation header-cta-desktop items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg whitespace-nowrap hover:bg-[#E06910] active:scale-[0.98] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-all duration-100"
             >
               Request a Quote
             </Link>
@@ -204,7 +213,7 @@ export default function SiteHeader() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="mobile-menu-btn items-center justify-center w-10 h-10 rounded-sm border border-outline-variant bg-surface text-primary hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change"
+              className="touch-manipulation mobile-menu-btn items-center justify-center w-11 h-11 rounded-sm border border-outline-variant bg-surface text-primary hover:bg-surface-container active:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-100 cursor-pointer"
             >
               <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
                 {mobileOpen ? "close" : "menu"}
@@ -216,14 +225,19 @@ export default function SiteHeader() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div id="mobile-nav-drawer" className="border-t border-outline-variant bg-surface">
+        <div
+          id="mobile-nav-drawer"
+          className="border-t border-outline-variant bg-surface shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
+        >
           <div className="container">
-            <div className="py-4 flex flex-col gap-3">
+            <nav aria-label="Mobile Navigation" className="py-4 flex flex-col gap-1">
               <Link
                 href="/"
                 onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                className={`touch-manipulation font-label text-label-lg min-h-[44px] flex items-center px-3 rounded-sm active:bg-surface-container ${
+                  isActive("/")
+                    ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                    : "text-dark-text hover:text-primary hover:bg-surface-container"
                 }`}
               >
                 Home
@@ -231,38 +245,66 @@ export default function SiteHeader() {
               <Link
                 href="/about"
                 onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/about") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                className={`touch-manipulation font-label text-label-lg min-h-[44px] flex items-center px-3 rounded-sm active:bg-surface-container ${
+                  isActive("/about")
+                    ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                    : "text-dark-text hover:text-primary hover:bg-surface-container"
                 }`}
               >
                 About Us
               </Link>
-              <Link
-                href="/products"
-                onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/products") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
-                }`}
-              >
-                Products
-              </Link>
-              <div className="pl-6 flex flex-col gap-1.5 pb-2 text-body-sm text-secondary-text">
-                {productsList.map((prod) => (
-                  <Link
-                    key={prod.slug}
-                    href={`/products/${prod.slug}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="hover:text-primary py-0.5"
+
+              <div className="flex flex-col">
+                <button
+                  type="button"
+                  aria-expanded={mobileProductsOpen}
+                  onClick={() => setMobileProductsOpen((prev) => !prev)}
+                  className={`touch-manipulation w-full font-label text-label-lg min-h-[44px] flex items-center justify-between px-3 rounded-sm active:bg-surface-container ${
+                    isActive("/products")
+                      ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                      : "text-dark-text hover:text-primary hover:bg-surface-container"
+                  }`}
+                >
+                  <span>Products</span>
+                  <span
+                    className={`material-symbols-outlined text-title-md text-secondary-text transition-transform duration-150 ${
+                      mobileProductsOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
                   >
-                    {prod.name}
-                  </Link>
-                ))}
+                    expand_more
+                  </span>
+                </button>
+                {mobileProductsOpen && (
+                  <div className="pl-5 pr-2 py-1 flex flex-col gap-1 text-body-sm text-secondary-text">
+                    <Link
+                      href="/products"
+                      onClick={() => setMobileOpen(false)}
+                      className="touch-manipulation min-h-[40px] flex items-center px-3 rounded-sm font-medium text-primary hover:bg-surface-container"
+                    >
+                      All Products
+                    </Link>
+                    {productsList.map((prod) => (
+                      <Link
+                        key={prod.slug}
+                        href={`/products/${prod.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="touch-manipulation min-h-[40px] flex items-center px-3 rounded-sm hover:text-primary hover:bg-surface-container"
+                      >
+                        {prod.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
+
               <Link
                 href="/services"
                 onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/services") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                className={`touch-manipulation font-label text-label-lg min-h-[44px] flex items-center px-3 rounded-sm active:bg-surface-container ${
+                  isActive("/services")
+                    ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                    : "text-dark-text hover:text-primary hover:bg-surface-container"
                 }`}
               >
                 Services
@@ -270,8 +312,10 @@ export default function SiteHeader() {
               <Link
                 href="/manufacturing"
                 onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/manufacturing") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                className={`touch-manipulation font-label text-label-lg min-h-[44px] flex items-center px-3 rounded-sm active:bg-surface-container ${
+                  isActive("/manufacturing")
+                    ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                    : "text-dark-text hover:text-primary hover:bg-surface-container"
                 }`}
               >
                 Quality &amp; Testing
@@ -279,8 +323,10 @@ export default function SiteHeader() {
               <Link
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
-                className={`font-label text-label-lg py-2 pl-3 ${
-                  isActive("/contact") ? "text-primary border-l-2 border-electrical-orange" : "text-dark-text hover:text-primary"
+                className={`touch-manipulation font-label text-label-lg min-h-[44px] flex items-center px-3 rounded-sm active:bg-surface-container ${
+                  isActive("/contact")
+                    ? "text-primary bg-surface-container border-l-2 border-electrical-orange"
+                    : "text-dark-text hover:text-primary hover:bg-surface-container"
                 }`}
               >
                 Contact
@@ -288,11 +334,11 @@ export default function SiteHeader() {
               <Link
                 href="/rfq"
                 onClick={() => setMobileOpen(false)}
-                className="mt-2 inline-flex items-center justify-center px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg"
+                className="touch-manipulation mt-3 min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-sm bg-electrical-orange text-dark-text font-label text-label-lg active:scale-[0.99] transition-transform"
               >
                 Request a Quote
               </Link>
-            </div>
+            </nav>
           </div>
         </div>
       )}
