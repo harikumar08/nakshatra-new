@@ -12,9 +12,9 @@ export default function SiteFooter() {
             <div className="footer-col-brand flex flex-col gap-4">
               <Link href="/" className="flex items-center self-start">
                 <img
-                  src="/images/nakshatra-logo.jpg"
+                  src="/images/nakshatra-logo.png"
                   alt={companyInfo.legalName}
-                  className="h-16 w-auto rounded-sm object-contain border border-on-primary/20 bg-[#051226]"
+                  className="h-16 w-auto rounded-sm object-contain bg-white px-3 py-1.5"
                 />
               </Link>
               <p className="font-body text-body-sm text-primary-container max-w-sm">
@@ -74,6 +74,17 @@ export default function SiteFooter() {
                     location_on
                   </span>
                   <span>{companyInfo.worksAddress}</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-title-md text-electrical-orange shrink-0" aria-hidden="true">
+                    call
+                  </span>
+                  <a
+                    href={companyInfo.supportPhoneHref}
+                    className="hover:text-on-primary transition-colors"
+                  >
+                    +91 {companyInfo.supportPhone}
+                  </a>
                 </li>
                 <li>
                   <Link

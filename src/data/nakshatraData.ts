@@ -35,6 +35,8 @@ export const companyInfo = {
   shortName: "NAKSHATRA",
   tagline: "Powering Reliability",
   experienceSince: "2010",
+  supportPhone: "9959324433",
+  supportPhoneHref: "tel:+919959324433",
   worksAddress:
     "Sy. No 145,165, Beside Indian Oil Petrol Pump, Gagillapur, Hyderabad, Telangana, India -500 043",
   aboutParagraphs: [
@@ -63,7 +65,7 @@ export const productsList: ProductItem[] = [
     description:
       "Distribution Transformers made of Cold Rolled Grain Oriented (CRGO), Double Wound type can be supplied both liquid filled (Mineral Oil or Ester Oil). We have BIS certification and have tested level 3 distribution transformers up to 2500 KVA, 11 KV class, as per IS:1180.",
     scene: "oil-cooled",
-    images: ["/images/OilCooledTransformer.png"],
+    images: ["/images/OilCooledTransformer.webp"],
     specialFeatures: [
       "Designs to meet various national and international standards",
       "Mineral Oil, Ester Oil as per customer requirement",
@@ -94,7 +96,7 @@ export const productsList: ProductItem[] = [
     description:
       "Dry-type Transformers are designed to meet customer specifications with various national and international standards. It is used to eliminate fire hazards, environmental contamination and maintenance. Cooling ducts in the windings allow heat to be dissipated naturally into the air.",
     scene: "dry-type",
-    images: ["/images/DryTypeTransformers.png"],
+    images: ["/images/DryTypeTransformers.webp"],
     specialFeatures: [
       "Eliminates fire hazards, environmental contamination, and oil maintenance",
       "Cooling ducts in the windings allow heat to be dissipated naturally into the air",
@@ -124,7 +126,7 @@ export const productsList: ProductItem[] = [
     description:
       "Power distribution panel is used in industry to distribute power to various locations as per Customer requirement. Customers get solution under one roof for all industrial automation.",
     scene: "panel",
-    images: ["/images/PowerDistributionPanel.png"],
+    images: ["/images/PowerDistributionPanel.webp"],
     specialFeatures: [
       "Rated Operational Voltage: 110 Volts, 220 Volts, 415 Volts AC",
       "IP 52 / 54 / 55 Protection",
@@ -150,7 +152,7 @@ export const productsList: ProductItem[] = [
     description:
       "LBS is an electrical device designed to safely make or break specified currents in low or medium voltage circuits.",
     scene: "lbs",
-    images: ["/images/LoadBreakSwitch.png"],
+    images: ["/images/LoadBreakSwitch.webp"],
     specialFeatures: [
       "630A, 26.3KA — IS 9920 / IEC 60265",
       "HT HRC Fuses of Suitable Rating",

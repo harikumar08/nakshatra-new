@@ -12,8 +12,10 @@ export default function HomePage() {
       <section className="relative bg-primary overflow-hidden">
         <div className="hero-canvas-frame">
           <img
-            src="/images/bannermain.png"
+            src="/images/bannermain.webp"
             alt="Nakshatra Transformers, Power Distribution Panel & Load Break Switch Facility"
+            fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover pointer-events-none"
           />
           <div
@@ -29,7 +31,7 @@ export default function HomePage() {
                 <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-xs bg-primary/95 border border-on-primary/25">
                   <span className="w-2 h-2 rounded-full bg-electrical-orange" aria-hidden="true" />
                   <span className="font-label text-label-md text-on-primary uppercase tracking-wider">
-                    {companyInfo.legalName}
+                    {companyInfo.tagline}
                   </span>
                 </div>
                 <h1 className="hero-title text-on-primary text-balance">
@@ -378,8 +380,10 @@ export default function HomePage() {
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
                 <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/OilCooledTransformer.png"
+                    src="/images/OilCooledTransformer.webp"
                     alt="Nakshatra Oil Cooled Distribution Transformer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

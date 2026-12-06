@@ -55,11 +55,13 @@ export default function AboutPage() {
 
             <div className="grid-2-feature-right flex flex-col gap-6">
               <div className="rounded overflow-hidden border border-outline-variant bg-[#051226] p-6 flex flex-col items-center gap-4">
-                <img
-                  src="/images/nakshatra-logo.jpg"
-                  alt={companyInfo.legalName}
-                  className="w-full h-auto rounded-sm object-contain"
-                />
+                <div className="w-full rounded-sm bg-white p-4">
+                  <img
+                    src="/images/nakshatra-logo.png"
+                    alt={companyInfo.legalName}
+                    className="w-full h-auto object-contain"
+                  />
+                </div>
                 <div className="w-full pt-3 border-t border-on-primary/15 flex items-center justify-between text-primary-container font-label text-label-md">
                   <span>{companyInfo.legalName}</span>
                   <span className="text-electrical-orange">Hyderabad, India</span>
@@ -68,8 +70,10 @@ export default function AboutPage() {
               <div className="rounded overflow-hidden border border-outline-variant bg-surface">
                 <div className="aspect-video w-full bg-surface-container">
                   <img
-                    src="/images/OilCooledTransformer.png"
+                    src="/images/OilCooledTransformer.webp"
                     alt="Nakshatra Oil Cooled Transformer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
