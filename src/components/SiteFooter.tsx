@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { companyInfo, productsList, servicesList } from "@/data/nakshatraData";
+import { companyInfo, visibleProductsList as productsList, servicesList } from "@/data/nakshatraData";
 
 export default function SiteFooter() {
   return (

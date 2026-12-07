@@ -4,7 +4,7 @@ import Link from "next/link";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import ProductMediaBox from "@/components/ProductMediaBox";
 import FinalCtaBanner from "@/components/FinalCtaBanner";
-import { productsList } from "@/data/nakshatraData";
+import { visibleProductsList as productsList } from "@/data/nakshatraData";
 
 export const metadata: Metadata = {
   title: "Products",

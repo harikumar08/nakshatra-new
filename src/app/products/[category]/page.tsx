@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
 import FinalCtaBanner from "@/components/FinalCtaBanner";
-import { productsList } from "@/data/nakshatraData";
+import { visibleProductsList as productsList } from "@/data/nakshatraData";
 
 export function generateStaticParams() {
   return productsList.map((p) => ({ category: p.slug }));

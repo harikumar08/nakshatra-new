@@ -3,7 +3,7 @@ import Link from "next/link";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
 import ProductMediaBox from "@/components/ProductMediaBox";
 import FinalCtaBanner from "@/components/FinalCtaBanner";
-import { companyInfo, productsList, servicesList } from "@/data/nakshatraData";
+import { companyInfo, visibleProductsList as productsList, servicesList } from "@/data/nakshatraData";
 
 export default function HomePage() {
   return (
@@ -90,7 +90,7 @@ export default function HomePage() {
               <div className="flex flex-col gap-1">
                 <h2 className="font-title text-title-md text-primary">BIS Certified (IS:1180)</h2>
                 <p className="font-body text-body-sm text-dark-text text-pretty">
-                  Tested Level 3 distribution transformers up to 2500 KVA, 11 KV class as per IS:1180.
+                  Tested Level 3 distribution transformers up to 2500 KVA, 11 KV &amp; 33 KV class as per IS:1180.
                 </p>
               </div>
             </div>
@@ -219,7 +219,7 @@ export default function HomePage() {
                   <div className="flex flex-col gap-0.5">
                     <span className="font-title text-title-md text-primary">BIS Level 3 Tested</span>
                     <span className="font-body text-body-sm text-secondary-text">
-                      Distribution transformers tested up to 2500 KVA, 11 KV class per IS:1180.
+                      Distribution transformers tested up to 2500 KVA, 11 KV &amp; 33 KV class per IS:1180.
                     </span>
                   </div>
                 </li>

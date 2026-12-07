@@ -40,7 +40,7 @@ export default function AboutPage() {
                 </div>
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
                   <div className="font-headline text-headline-md text-primary">BIS Certified</div>
-                  <div className="font-body text-body-sm text-secondary-text">Level 3 Tested up to 2500 KVA, 11 KV (IS:1180)</div>
+                  <div className="font-body text-body-sm text-secondary-text">Level 3 Tested up to 2500 KVA, 11 KV &amp; 33 KV (IS:1180)</div>
                 </div>
                 <div className="p-4 rounded-sm bg-surface-container border border-outline-variant">
                   <div className="font-headline text-headline-md text-primary">Up to 33 KV</div>

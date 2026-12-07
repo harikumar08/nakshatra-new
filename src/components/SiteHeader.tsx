@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { productsList } from "@/data/nakshatraData";
+import { visibleProductsList as productsList } from "@/data/nakshatraData";
 
 export default function SiteHeader() {
   const pathname = usePathname();

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import PageHeaderBanner from "@/components/PageHeaderBanner";
 import Electrical3DCanvas from "@/components/Electrical3DCanvas";
-import { productsList, servicesList, type SceneVariant } from "@/data/nakshatraData";
+import { visibleProductsList as productsList, servicesList, type SceneVariant } from "@/data/nakshatraData";
 import {
   validateRfqForm,
   type FieldErrors,

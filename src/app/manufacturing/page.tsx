@@ -9,14 +9,14 @@ import { companyInfo } from "@/data/nakshatraData";
 export const metadata: Metadata = {
   title: "Quality & Testing",
   description:
-    "Advanced design and testing facility with BIS certification (IS:1180) up to 2500 KVA 11 KV class, IS 2026, IS 11171, IEC 60076, and IS 9920 / IEC 60265 compliance.",
+    "Advanced design and testing facility with BIS certification (IS:1180) up to 2500 KVA 11 KV & 33 KV class, IS 2026, IS 11171, IEC 60076, and IS 9920 / IEC 60265 compliance.",
 };
 
 const standardsMatrix = [
   {
     product: "Oil Cooled Transformers",
     standards: "IS 2026, IS 1180, IEC 60076",
-    certification: "BIS Certified & Tested Level 3 up to 2500 KVA, 11 KV Class (IS:1180)",
+    certification: "BIS Certified & Tested Level 3 up to 2500 KVA, 11 KV & 33 KV Class (IS:1180)",
   },
   {
     product: "Dry Type Transformers",
@@ -78,7 +78,7 @@ export default function ManufacturingPage() {
                   <div>
                     <div className="font-title text-title-md text-primary">BIS Certification (IS:1180)</div>
                     <p className="font-body text-body-sm text-dark-text">
-                      Tested Level 3 distribution transformers up to 2500 KVA, 11 KV class as per IS:1180.
+                      Tested Level 3 distribution transformers up to 2500 KVA, 11 KV &amp; 33 KV class as per IS:1180.
                     </p>
                   </div>
                 </li>

@@ -20,6 +20,7 @@ export interface ProductItem {
   images: string[];
   specialFeatures: string[];
   specifications: SpecRow[];
+  enabled?: boolean;
 }
 
 export interface ServiceItem {
@@ -59,11 +60,11 @@ export const productsList: ProductItem[] = [
   {
     slug: "oil-cooled-transformers",
     name: "Oil Cooled Transformers",
-    tagline: "100 KVA to 2500 KVA • Up to 33KV Class • BIS Certified (IS:1180)",
+    tagline: "100 KVA to 2500 KVA • 11 KV & 33 KV Class • BIS Certified (IS:1180)",
     shortDesc:
-      "CRGO Double Wound distribution transformers supplied with Mineral Oil or Ester Oil. BIS certified Level 3 tested up to 2500 KVA, 11 KV class as per IS:1180.",
+      "CRGO Double Wound distribution transformers supplied with Mineral Oil or Ester Oil. BIS certified Level 3 tested up to 2500 KVA, 11 KV & 33 KV class as per IS:1180.",
     description:
-      "Distribution Transformers made of Cold Rolled Grain Oriented (CRGO), Double Wound type can be supplied both liquid filled (Mineral Oil or Ester Oil). We have BIS certification and have tested level 3 distribution transformers up to 2500 KVA, 11 KV class, as per IS:1180.",
+      "Distribution Transformers made of Cold Rolled Grain Oriented (CRGO), Double Wound type can be supplied both liquid filled (Mineral Oil or Ester Oil). We have BIS certification and have tested level 3 distribution transformers up to 2500 KVA, 11 KV & 33 KV class, as per IS:1180.",
     scene: "oil-cooled",
     images: ["/images/OilCooledTransformer.webp"],
     specialFeatures: [
@@ -83,7 +84,7 @@ export const productsList: ProductItem[] = [
       { label: "Applicable Standards", value: "IS 2026, IS 1180, IEC 60076" },
       { label: "Vector Group", value: "Dyn1 / Dyn5 / Dyn11 or as per specific requirement" },
       { label: "Insulating Oil / Fluid", value: "Mineral Oil / Ester Oil" },
-      { label: "Voltage Class", value: "Up to 33KV Class" },
+      { label: "Voltage Class", value: "11 KV & 33 KV Class" },
       { label: "Type", value: "Outdoor / Indoor" },
     ],
   },
@@ -145,6 +146,7 @@ export const productsList: ProductItem[] = [
   },
   {
     slug: "load-break-switch",
+    enabled: true,
     name: "Load Break Switch",
     tagline: "630A • 26.3KA • 12/28/85 KV Insulation • IS 9920 / IEC 60265",
     shortDesc:
@@ -152,7 +154,7 @@ export const productsList: ProductItem[] = [
     description:
       "LBS is an electrical device designed to safely make or break specified currents in low or medium voltage circuits.",
     scene: "lbs",
-    images: ["/images/LoadBreakSwitch.webp"],
+    images: ["/images/LoadBreakSwitch.png"],
     specialFeatures: [
       "630A, 26.3KA — IS 9920 / IEC 60265",
       "HT HRC Fuses of Suitable Rating",
@@ -173,6 +175,8 @@ export const productsList: ProductItem[] = [
     ],
   },
 ];
+
+export const visibleProductsList = productsList.filter((p) => p.enabled !== false);
 
 export const servicesList: ServiceItem[] = [
   {
